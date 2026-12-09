@@ -1,0 +1,28 @@
+# 依赖与构建产物
+node_modules/
+dist/
+out/
+release/
+*.asar
+*.blockmap
+*.exe
+*.msix
+*.zip
+*.7z
+*.bak
+
+# 运行时数据（绝对不能提交）
+数据/
+解包/
+材质包/
+打包结果/
+settings.json
+*.log
+
+# 系统与编辑器
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+
+# 说明：build/ 目录不要忽略（electron-builder 的图标等构建资源放在这里）

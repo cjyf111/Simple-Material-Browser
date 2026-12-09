@@ -1,0 +1,1227 @@
+/* 材质包观览器 · 创造模式物品栏风格
+   配色取自原版 GUI：#c6c6c6 面板 / #8b8b8b 槽位 / #373737 暗边 / #ffffff 亮边 */
+:root{
+  --f:"Minecraft","Unifont","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  --panel:#c6c6c6; --slot:#8b8b8b; --dark:#373737; --light:#ffffff;
+  --ink:#3f3f3f; --ink2:#555;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:13px/1.4 var(--f);color:var(--ink);background:#181818}
+.scrim{
+  min-height:100%;display:flex;align-items:center;justify-content:center;padding:18px;
+  background:
+    linear-gradient(rgba(0,0,0,.26),rgba(0,0,0,.46)),
+    radial-gradient(ellipse at 50% 38%, #333833 0%, #202420 48%, #141614 100%) fixed;
+  background-color:#181818;
+}
+.gui{display:flex;gap:12px;align-items:stretch;max-width:1140px;width:100%;justify-content:center}
+.panel{background:var(--panel);padding:8px;position:relative;
+  box-shadow:inset -2px -2px 0 #555555,inset 2px 2px 0 #ffffff,0 0 0 2px #000000}
+
+/* ---------- 左：物品栏 ---------- */
+.inv{display:flex;flex-direction:column;gap:6px;width:372px;flex:none;align-self:flex-start}
+.invtitlerow{display:flex;align-items:baseline;gap:8px;padding:0 2px 2px}
+.itl{font-size:14px;color:var(--ink)}
+.itl2{font-size:11px;color:#777}
+.tabs{display:flex;gap:2px;margin:-2px -4px 4px;padding:0 6px}
+.tab{font:inherit;color:#fff;text-shadow:2px 2px 0 var(--ink);background:#a3a3a3;border:0;cursor:pointer;
+  padding:4px 13px 5px;border-radius:3px 3px 0 0;
+  box-shadow:inset 1px 1px 0 #d8d8d8,inset -1px -1px 0 #6b6b6b,0 0 0 1px #000}
+.tab:hover{background:#b3b3b3}
+.tab.on{background:var(--panel);padding-bottom:7px;margin-bottom:-2px;
+  box-shadow:inset 1px 1px 0 #fff,inset -1px 0 0 #6b6b6b,0 0 0 1px #000}
+.invtop{display:flex;flex-direction:column;gap:5px}
+.field{display:flex;align-items:center;gap:6px;background:#000;border:2px solid #a0a0a0;padding:0 5px}
+.field input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:inherit;
+  text-shadow:2px 2px 0 var(--ink);padding:4px 0}
+.field input::placeholder{color:#8a8a8a;text-shadow:none}
+.mag{width:9px;height:9px;border:2px solid #a0a0a0;border-radius:50%;position:relative;flex:none}
+.mag::after{content:'';position:absolute;width:2px;height:5px;background:#a0a0a0;right:-3px;bottom:-4px;transform:rotate(-45deg)}
+.verrow{display:flex;align-items:center;gap:6px;font-size:12px}
+.vlab{color:var(--ink)}
+select#ver{font:inherit;font-size:12px;color:#fff;text-shadow:2px 2px 0 var(--ink);background:#000;
+  border:2px solid #a0a0a0;padding:2px 4px;outline:0;cursor:pointer;max-width:120px}
+select#ver option{background:#000;color:#fff}
+.fmt{color:#666;font-size:11px}
+
+.gridwrap{display:flex;gap:6px;align-items:flex-start}
+.grid{display:grid;grid-template-columns:repeat(9,36px);grid-auto-rows:36px;background:var(--slot)}
+.slot{width:36px;height:36px;position:relative;display:flex;align-items:center;justify-content:center;
+  background:var(--slot);box-shadow:inset 1px 1px 0 var(--dark),inset -1px -1px 0 var(--light)}
+.slot img{width:32px;height:32px;display:block;image-rendering:-webkit-optimize-contrast;image-rendering:crisp-edges;image-rendering:pixelated}
+.slot .num{position:absolute;right:2px;bottom:0;font-size:12px;color:#fff;text-shadow:2px 2px 0 var(--ink);pointer-events:none}
+.slot:hover{background:#9d9d9d}
+.slot.sel{box-shadow:inset 1px 1px 0 var(--dark),inset -1px -1px 0 var(--light),0 0 0 2px #fff}
+.slot.gone img{opacity:.45}
+.slot.noimg::after{content:'?';color:#b9b9b9;font-size:13px;text-shadow:1px 1px 0 #2f2f2f}
+.slot.empty{cursor:default;background:var(--slot)}
+.sbar{width:12px;align-self:stretch;background:var(--slot);position:relative;cursor:pointer;
+  box-shadow:inset 1px 1px 0 var(--dark),inset -1px -1px 0 var(--light)}
+.sthumb{position:absolute;left:0;right:0;top:0;background:var(--panel);cursor:grab;
+  box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #555}
+.invfoot{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--ink);padding-top:2px}
+#count{flex:1;white-space:nowrap}
+.mcchk{display:flex;align-items:center;gap:4px;cursor:pointer;user-select:none;white-space:nowrap}
+.mcchk input{position:absolute;opacity:0;width:0;height:0}
+.mcchk i{width:12px;height:12px;display:inline-block;background:var(--slot);
+  box-shadow:inset 1px 1px 0 var(--dark),inset -1px -1px 0 #fff;position:relative}
+.mcchk input:checked + i::after{content:'✓';position:absolute;left:0;top:-3px;font-size:13px;color:#fff;text-shadow:1px 1px 0 var(--ink)}
+.mcchk input:focus-visible + i{outline:2px solid #fff}
+
+/* ---------- 右：详情 ---------- */
+.detail{flex:1;min-width:430px;max-width:640px;max-height:calc(100vh - 36px);overflow:auto;padding:8px 12px 14px}
+.detail::-webkit-scrollbar{width:12px}
+.detail::-webkit-scrollbar-track{background:var(--slot);box-shadow:inset 1px 1px 0 var(--dark)}
+.detail::-webkit-scrollbar-thumb{background:var(--panel);box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #555}
+.dlabel{font-size:12px;color:var(--ink2);padding:0 0 4px}
+
+.dhead{display:flex;flex-direction:column;gap:3px;margin:2px 0 8px}
+.fstat{display:inline-flex;align-items:center;justify-content:center;min-width:0;margin-left:4px;padding:2px 5px;border:1px solid #b9b3a6;border-radius:4px;background:#e9e5db;color:#7c766a;font-size:11px;font-weight:800;white-space:nowrap;vertical-align:middle;cursor:default}
+table.paths{table-layout:fixed}
+.paths td.pbtn .btn{font-size:18px;padding:2px 8px}
+.paths td.pbtn .btn.jump{margin-left:3px}
+.fstat.ok{border-color:#2f8f4e;background:#e8f6e8;color:#1f5f34}
+.fstat.no{color:#8a8478;background:#eeeae1;border-color:#c9c3b7}
+.paths .bbimport{display:block;width:100%;margin-top:4px;font-size:14px;padding:3px 8px}
+.dn{font-size:17px;color:#2b2b2b;line-height:1.25}
+.dsub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink2)}
+.did{font:12px Consolas,"Cascadia Mono",monospace;color:#2b2b2b}
+.den{font-size:12px;color:#7a7a7a}
+
+.btn{font:inherit;font-size:12px;color:#fff;text-shadow:2px 2px 0 var(--ink);background:#a3a3a3;border:0;
+  cursor:pointer;padding:3px 9px;box-shadow:inset 1px 1px 0 #d8d8d8,inset -1px -1px 0 #6b6b6b,0 0 0 1px #000}
+.btn:hover{background:#b5b5b5}
+.btn:active{box-shadow:inset 1px 1px 0 #6b6b6b,inset -1px -1px 0 #d8d8d8,0 0 0 1px #000;padding-top:4px;padding-bottom:2px}
+
+.pvw{display:flex;gap:12px;align-items:flex-start;margin:6px 0 4px}
+.pcell{display:flex;flex-direction:column;gap:3px;align-items:center}
+.bigslot,.tileslot{width:132px;height:132px;background:var(--slot);
+  box-shadow:inset 2px 2px 0 var(--dark),inset -2px -2px 0 var(--light);display:flex;align-items:center;justify-content:center}
+.bigslot img,.bigslot canvas{width:128px;height:128px;display:block}
+.tileslot{background-size:44px 44px;background-repeat:repeat;image-rendering:-webkit-optimize-contrast;image-rendering:crisp-edges;image-rendering:pixelated}
+.cap{font-size:11px;color:var(--ink2);max-width:132px;text-align:center;word-break:break-all}
+.texrow{display:flex;flex-wrap:wrap;gap:0;margin:2px 0 2px}
+.tslot{width:36px;height:36px;position:relative;display:flex;align-items:center;justify-content:center;
+  background:var(--slot);box-shadow:inset 1px 1px 0 var(--dark),inset -1px -1px 0 var(--light);cursor:pointer}
+.tslot img{width:32px;height:32px;image-rendering:-webkit-optimize-contrast;image-rendering:crisp-edges;image-rendering:pixelated}
+.tslot:hover{background:#9d9d9d}
+.tslot.on{box-shadow:inset 1px 1px 0 var(--dark),inset -1px -1px 0 var(--light),0 0 0 2px #fff}
+.tname{font-size:11px;color:var(--ink2);margin:0 0 4px}
+
+.sh{font-size:13px;color:#2b2b2b;margin:12px 0 4px;border-bottom:1px solid #b1b1b1;padding-bottom:2px}
+table.paths{width:100%;border-collapse:collapse;margin:2px 0 2px}
+table.paths td{padding:3px 4px;vertical-align:top}
+.pl{width:70px;color:var(--ink2);font-size:12px;white-space:nowrap}
+.pv{font:12px Consolas,"Cascadia Mono",monospace;color:#fff;background:#5a5a5a;text-shadow:1px 1px 0 #2b2b2b;
+  padding:3px 5px;word-break:break-all;cursor:pointer;box-shadow:inset 1px 1px 0 #3c3c3c,inset -1px -1px 0 #777}
+.pv:hover{background:#6a6a6a}
+.pnote{font-size:11px;color:#7a7a7a;padding-top:2px}
+.pbtn{width:56px;text-align:right}
+
+.nofile{background:#b7b7b7;padding:7px 9px;margin:6px 0;font-size:12px;
+  box-shadow:inset 1px 1px 0 #8d8d8d,inset -1px -1px 0 #e2e2e2}
+.nofile b{color:#8a2f2f}
+.nofile p{margin:3px 0 0;color:var(--ink2)}
+
+.cmrow{display:grid;grid-template-columns:116px 88px 1fr;gap:6px;align-items:center;
+  padding:3px 2px;border-bottom:1px solid #b1b1b1;cursor:pointer}
+.cmrow:hover{background:#bcbcbc}
+.cmrow.cur{background:#d4d4d4}
+.cmv{font:12px Consolas,"Cascadia Mono",monospace;color:#2b2b2b;white-space:nowrap}
+.badge{justify-self:start;font-size:11px;color:#fff;text-shadow:1px 1px 0 var(--ink);
+  padding:1px 6px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.35);background:#7a7a7a}
+.badge[data-b="本表最早"]{background:#4f7a2c}
+.badge[data-b="贴图改版"]{background:#2f6fae}
+.badge[data-b="模型改版"]{background:#6a4fa8}
+.badge[data-b="译名更新"]{background:#9a6a24}
+.badge[data-b="重新出现"]{background:#8a6a2f}
+.badge[data-b="未实装"]{background:#6b6b6b}
+.cmn{justify-self:end;font-size:11px;color:var(--ink2);white-space:nowrap}
+.cmfiles{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;margin:0 0 2px}
+.cmfile{font:11px Consolas,"Cascadia Mono",monospace;color:#243a5e;background:#b5b5b5;padding:1px 6px;cursor:pointer}
+.cmfile:hover{background:#a8a8a8}
+.cmfile.more{background:none;color:var(--ink2);cursor:default}
+
+.empty{color:var(--ink2);padding:24px 6px;text-align:center;font-size:12px}
+
+/* ---------- 浮层 ---------- */
+.tip{position:fixed;z-index:90;display:none;pointer-events:none;max-width:340px;
+  background:rgba(16,0,16,.94);padding:5px 8px 6px;
+  border:2px solid #4b1bb5;outline:2px solid #000;outline-offset:-4px;
+  color:#fff;text-shadow:2px 2px 0 var(--ink);font-size:13px}
+.tip b{display:block;font-weight:400}
+.tip small{display:block;font-size:11px;color:#a8a8a8;text-shadow:none;margin-top:2px}
+.tip .tid{font:11px Consolas,monospace;color:#9ad4ff;text-shadow:none}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(8px);z-index:95;
+  background:rgba(16,0,16,.92);color:#fff;text-shadow:2px 2px 0 var(--ink);padding:6px 12px;
+  border:2px solid #4b1bb5;opacity:0;transition:opacity .12s,transform .12s;pointer-events:none;font-size:12.5px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---- 目录设置（选填） ---- */
+.rootrow{display:flex;align-items:center;gap:6px;margin:8px 0 2px;font-size:12px;color:var(--ink2)}
+.rootrow .pl{width:auto}
+.rootin{flex:1;min-width:0;font:12px Consolas,"Cascadia Mono",monospace;background:#000;
+  border:2px solid #a0a0a0;color:#fff;padding:3px 5px;outline:0;text-shadow:1px 1px 0 var(--ink)}
+.rootin::placeholder{color:#8a8a8a;text-shadow:none}
+
+/* ================= v4：创造模式页签（分类） ================= */
+.invcol{display:flex;flex-direction:column;width:372px;flex:none;align-self:flex-start}
+.invcol>.panel.inv{width:auto}
+.tabstrip{display:flex;gap:1px;padding-left:4px;position:relative;z-index:3}
+.tabstrip.top{height:30px;align-items:flex-end;margin-bottom:-4px}
+.tabstrip.bottom{margin-top:-4px}
+.tabstrip .tab{width:26px;height:26px;padding:0;background:#8b8b8b;border:2px solid #333;
+  border-bottom:0;border-radius:2px 2px 0 0;display:grid;place-items:center;cursor:pointer;
+  box-shadow:inset 2px 2px 0 #a9a9a9,inset -2px 0 0 #6f6f6f;margin:0}
+.tabstrip .tab img{width:18px;height:18px;image-rendering:pixelated;pointer-events:none}
+.tabstrip .tab:hover{background:#9d9d9d}
+.tabstrip .tab.on{background:var(--panel);height:30px;box-shadow:inset 2px 2px 0 #fff,inset -2px 0 0 #8b8b8b}
+.tabstrip.bottom .tab{border-bottom:2px solid #333;border-top:0;border-radius:0 0 2px 2px;
+  box-shadow:inset 2px 0 0 #a9a9a9,inset -2px -2px 0 #6f6f6f}
+.tabstrip.bottom .tab.on{background:var(--panel);height:30px;box-shadow:inset 2px 0 0 #fff,inset -2px -2px 0 #8b8b8b}
+.invhead{display:flex;align-items:baseline;gap:8px;padding:2px 2px 0}
+.invhead b{font-size:17px;color:#2b2b2b;text-shadow:none}
+.invhead .cnt{font-size:11px;color:#5a5a5a}
+.invhead .sub{margin-left:auto;font-size:10.5px;color:#6a6a6a}
+
+/* ---- v5 修正：顶部页签不再被裁掉，面板与页签同宽 ---- */
+.scrim{align-items:flex-start;padding:16px 18px 24px}
+.invcol>.panel.inv{width:372px;box-sizing:border-box}
+
+/* v6：内容不满屏时垂直居中，超过一屏时从顶部开始（不裁切） */
+.gui{margin-top:auto;margin-bottom:auto}
+
+/* ================= v7：等宽两栏 / 更大字号 / 更像原版 / 翻页动画 ================= */
+.gui{gap:14px;max-width:1132px}
+.invcol{width:556px}
+.invcol>.panel.inv{width:556px;box-sizing:border-box;padding:10px}
+.detail{flex:0 0 556px;width:556px;min-width:0;max-width:556px;padding:10px 14px 16px;
+  font-size:15px;scroll-behavior:smooth}
+body{font-size:16px}
+
+/* 左栏 */
+.gridwrap{gap:8px}
+.grid{grid-template-columns:repeat(9,1fr);grid-auto-rows:auto;gap:2px;width:100%}
+.slot{width:auto;height:auto;aspect-ratio:1;background:var(--slot);
+  box-shadow:inset 1px 1px 0 #373737,inset -1px -1px 0 #ffffff}
+.slot img{width:78%;height:78%}
+.slot .num{font-size:13px;right:3px}
+.slot:hover{background:#9d9d9d;box-shadow:inset 0 0 0 2px #ffffff}
+.slot.noimg::after{font-size:16px}
+.invtitlerow{padding:0 2px 4px}
+.itl{font-size:20px;font-weight:600;letter-spacing:.5px}
+.itl2,.itl3{font-size:13px;color:#6a6a6a}
+#q{font-size:15px;height:34px}
+#ver{font-size:15px;height:30px}
+.fmtlabel{font-size:14px}
+.invfoot{font-size:13.5px}
+.invfoot label{font-size:13.5px}
+
+/* 页签 */
+.tabstrip .tab{width:32px;height:32px}
+.tabstrip .tab.on{width:34px;height:36px}
+.tabstrip .tab img{width:24px;height:24px}
+
+/* 右栏 */
+.dlabel{font-size:13px}
+.dn{font-size:24px}
+.dsub{font-size:14px;gap:10px}
+.dsub .did{font-size:14px}
+.den{font-size:14px}
+.sh{font-size:16px;margin:14px 0 6px}
+.pvw{gap:14px;margin-top:6px}
+.bigslot,.tileslot{width:150px;height:150px}
+.bigslot img,.bigslot canvas{width:146px;height:146px}
+.tileslot{background-size:50px 50px}
+.cap{font-size:12.5px;max-width:150px;margin-top:4px}
+.texhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 6px}
+.texhead .tname{margin:0;font-size:13px}
+.tidcode{font:13px/1.4 Consolas,"Courier New",monospace;background:#2b2b2b;color:#cfd8c0;
+  padding:2px 7px;border:2px solid #141414}
+.texrow{gap:2px;margin:0 0 4px}
+.tslot{width:42px;height:42px;background:var(--slot);
+  box-shadow:inset 1px 1px 0 #373737,inset -1px -1px 0 #ffffff}
+.tslot img{width:36px;height:36px}
+.tslot.on{box-shadow:inset 0 0 0 2px #ffffff}
+.paths td{font-size:14px}
+.paths .pv{font-size:13.5px}
+.paths .pl{font-size:14px}
+.btn{font-size:14px;padding:4px 10px}
+.cmrow{grid-template-columns:150px auto 1fr;font-size:14px}
+.cmfile{font-size:12.5px}
+.cmfiles{margin-top:2px}
+.rootin{font-size:14px;height:30px}
+
+/* 翻页/换分类的过渡 */
+@keyframes gridSwap{from{opacity:.15;transform:translateY(8px)}to{opacity:1;transform:none}}
+.gridwrap.swap .grid{animation:gridSwap .16s ease-out}
+@keyframes detailIn{from{opacity:.4;transform:translateX(6px)}to{opacity:1;transform:none}}
+.detail.swap{animation:detailIn .16s ease-out}
+
+/* v8 */
+.paths .pv{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.paths td:nth-child(2){max-width:0}
+
+/* v8b 路径表格固定列宽，长路径省略号不换行 */
+table.paths{width:100%;table-layout:fixed}
+table.paths td:nth-child(1){width:92px}
+table.paths td:nth-child(3){width:70px}
+table.paths td:nth-child(2){width:auto;overflow:hidden}
+
+/* v9：预览说明不换行；右栏高度与左栏对齐（内容多时内部滚动） */
+.cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;margin:4px auto 0}
+.detail{max-height:none}
+
+/* v10 右栏自定义滚动条（跟 GUI 一个风格），高度与左栏一致时提示可滚动 */
+.detail::-webkit-scrollbar{width:12px}
+.detail::-webkit-scrollbar-track{background:#c6c6c6;border-left:2px solid #8b8b8b}
+.detail::-webkit-scrollbar-thumb{background:#8b8b8b;box-shadow:inset 1px 1px 0 #ffffff,inset -1px -1px 0 #373737}
+.detail::-webkit-scrollbar-thumb:hover{background:#9d9d9d}
+.detail{scrollbar-width:thin;scrollbar-color:#8b8b8b #c6c6c6}
+
+/* v11 搜索框：字号变大后不要写死高度，否则文字被裁 */
+#q{height:auto;line-height:1.35;padding:6px 0;font-size:15px}
+.field{padding:0 7px}
+.mag{width:11px;height:11px;border-width:2px}
+.mag::after{width:2px;height:6px;right:-4px;bottom:-5px}
+
+/* ---- v12：整体字号上调（用户要求“字体再大、备注也要清楚”） ---- */
+body{font-size:17px}
+.dn{font-size:26px}
+.itl{font-size:21px}
+.dsub{font-size:16px}
+.dsub .did{font-size:15px}
+#q{font-size:16px}
+.tname{font-size:16px}
+.sh{font-size:16px}
+.paths td{font-size:15px}
+.paths .pv{font-size:14.5px}
+.pnote{font-size:14px;line-height:1.55}
+.cap{font-size:14px}
+.chip{font-size:15px}
+.btn{font-size:15px}
+.invfoot{font-size:14px}
+.cmrow .cmv,.cmrow .badge,.cmrow .cmn{font-size:14.5px}
+.cmfile,.cmfile.more{font-size:13.5px}
+.rootin,.rootrow .pl{font-size:14.5px}
+.dlabel{font-size:13.5px}
+.invhead .cnt,.invhead .rng{font-size:14px}
+.tip b{font-size:16px}
+.tip small{font-size:14px}
+
+/* ---- v13：本机检测表 ---- */
+.scan{width:100%;border-collapse:collapse;margin:2px 0 6px}
+.scan td{border-top:1px solid #a8a8a8;padding:4px 6px;vertical-align:top}
+.scan .spv{width:44%;word-break:break-all}
+.scan .pv{font-size:14px;color:#3f3f3f}
+.schip{display:inline-block;margin:2px 5px 2px 0;padding:1px 7px;font-size:13px;line-height:1.6;border:1px solid #4f7a2c;background:#dcefc8;color:#2c5413;cursor:pointer;font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+.schip:hover{background:#cbe6ad}
+.schip.no{border-color:#9a7a3a;background:#f0e4c8;color:#6a4a12;cursor:default}
+.schip.no:hover{background:#f0e4c8}
+
+/* ---- v14：小修：检测表断行、问号格更低调、皮革合成说明 ---- */
+.scan .spv{width:48%;word-break:normal;overflow-wrap:anywhere}
+.slot.noimg::after{content:'?';color:#7d7d7d;font-size:19px;font-weight:700;opacity:.75}
+
+/* v15：说明文字不要被省略号截断 */
+.cap{white-space:normal;line-height:1.4}
+
+/* v16：检测表的路径改成和其他地方一样的「深灰底白字」，并可点击定位 */
+.scan .pv{font-size:14px;color:#fff}
+.scan .pv.jump{cursor:pointer}
+.scan .pv.jump:hover{background:#6a6a6a}
+
+/* v17：检测表里可跳转的路径用链接样式，和普通路径看起来一致 */
+a.pv.jump{color:#fff;text-decoration:none;cursor:pointer}
+a.pv.jump:hover{text-decoration:underline;color:#fff}
+
+/* v18：皮革合成图标改用 DOM 叠层（不再依赖 canvas 异步绘制） */
+.lic{position:relative;display:inline-block;line-height:0;flex:0 0 auto}
+.lic img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.lic .lb{position:static}
+.lic .lt{position:absolute;left:0;top:0;width:100%;height:100%;mix-blend-mode:multiply;mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;-webkit-mask-repeat:no-repeat;pointer-events:none}
+.lic .lo{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+
+/* v19：皮革合成用 canvas 直接在页面里画（file:// 下外层没问题，导出 base64 才会被拦） */
+.slot canvas.lic{width:78%;height:78%;display:block;image-rendering:pixelated}
+.bigslot canvas.lic{width:146px;height:146px;display:block;image-rendering:pixelated}
+
+/* v20：皮革 canvas 用行内像素尺寸，避免百分比高度在 flex 槽里算成 0 */
+.slot canvas.lic,.bigslot canvas.lic{max-width:100%;max-height:100%}
+
+/* v21：格子里的皮革用近似染色（精确合成在大图上给） */
+.slot img.licf{filter:sepia(1) saturate(2.2) hue-rotate(-14deg) brightness(.78) contrast(1.08)}
+
+/* v22：桌面版铺满窗口，两栏各占一半 */
+html,body{height:100%}
+.scrim{display:flex;align-items:stretch;justify-content:center;padding:0;height:100vh;overflow:hidden}
+.gui{display:flex;gap:14px;width:100%;max-width:none;height:100%;margin:0;padding:10px 12px 12px;align-items:stretch}
+.invcol{width:50%;min-width:430px;max-width:none;display:flex;flex-direction:column}
+.invcol>.panel.inv{width:100%;box-sizing:border-box;flex:1;display:flex;flex-direction:column}
+.gui .panel.detail{flex:1 1 50%;width:auto;max-width:none;height:auto;min-height:0;overflow-y:auto}
+.gridwrap{min-height:0;flex:1}
+.grid{height:100%}
+
+/* v23：路径行第三列放「复制 / 文件位置」两个按钮 */
+.paths td.pbtn{white-space:nowrap}
+.paths td.pbtn .btn.jump{margin-left:4px}
+
+/* v24：右侧按钮列加宽，放得下「复制 / 文件位置」 */
+.paths{table-layout:fixed;width:100%}
+.paths td.pbtn{width:150px;min-width:150px;padding-left:6px}
+.paths td pl{width:86px}
+
+/* v25：修正按钮列宽（覆盖 nth-child 规则） */
+table.paths td:nth-child(3){width:150px}
+table.paths td:nth-child(1){width:86px}
+table.paths td:nth-child(2){max-width:0}
+
+/* v26：恢复原来的居中尺寸（不做铺满） */
+.scrim{align-items:flex-start;justify-content:center;padding:16px 18px 24px;height:auto;min-height:100vh;overflow:auto}
+.gui{width:1132px;max-width:1132px;height:auto;margin-top:auto;margin-bottom:auto}
+.invcol{width:556px;min-width:0}
+.invcol>.panel.inv{width:556px;flex:none}
+.gui .panel.detail{flex:0 0 556px;width:556px;max-width:556px;height:auto;overflow-y:auto}
+
+/* v27：本机覆盖区块 */
+.ovr{margin-top:2px}
+.ovr .paths td.pbtn{width:104px}
+
+/* v28：本机覆盖表的列宽（来源列要能放下一长串标签） */
+.ovr .paths td:nth-child(1){width:210px;font-size:12.5px;line-height:1.35;word-break:break-all}
+.ovr .paths td:nth-child(2){max-width:0}
+.ovr .paths td:nth-child(3){width:96px}
+
+/* v29：本机覆盖表：来源列显示包名（完整标签放 title），单行省略号 */
+.ovr .paths td:nth-child(1){width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.ovr .paths td:nth-child(2){max-width:0;overflow:hidden}
+
+/* v30：本机覆盖用两行卡片，长包名也能完整显示 */
+.ovrrow{margin:6px 0 8px}
+.ovrrow .ovrl{font-size:13px;color:#2b2b2b;line-height:1.45;margin-bottom:3px;word-break:break-all}
+.ovrrow .ovrb{display:flex;gap:8px;align-items:flex-start}
+.ovrrow .ovrb .pv{flex:1 1 auto;min-width:0}
+.ovrrow .ovrb .btn{flex:0 0 auto}
+
+/* v31：借用标记 + 生物贴图区块 */
+.slot .brw{position:absolute;left:2px;top:2px;font-style:normal;font-size:10px;line-height:12px;padding:0 3px;
+  background:#4f7a2c;color:#fff;border-radius:2px;box-shadow:0 0 0 1px #2f4a1c}
+.entbox{margin:10px 0 4px;border-top:1px solid #a8a8a8;padding-top:8px}
+.entbox .pnote{margin:4px 0 6px;color:#4a4a4a}
+
+/* v32：方块 3D 图标 */
+.slot canvas.iso{width:82%;height:82%;display:block;image-rendering:auto}
+/* 防止 canvas 的 96px 固有尺寸把网格列撑大 */
+#grid{grid-template-columns:repeat(9,minmax(0,1fr))!important}
+#grid .slot{min-width:0;min-height:0}
+#grid .slot canvas{max-width:82%;max-height:82%;min-width:0;min-height:0}
+.bigslot canvas.iso{width:146px;height:146px;display:block;image-rendering:auto}
+
+/* ================= v33：页签/按钮放大（参考游戏内创造栏） ================= */
+.tabstrip{gap:2px}
+.tabstrip.top{height:64px}
+.tabstrip.bottom{margin-top:-2px}
+.tabstrip .tab{width:64px;height:64px;padding:0}
+.tabstrip .tab.on{width:66px;height:68px}
+.tabstrip.bottom .tab.on{height:68px}
+.tabstrip .ticon{width:100%;height:100%;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.tabstrip .ticon img,.tabstrip .ticon canvas{width:48px;height:48px;display:block;image-rendering:auto}
+.tabstrip .tab img{width:48px;height:48px}
+.btn{font-size:17px;padding:6px 13px}
+#q{font-size:17px;height:38px;line-height:1.35;padding:7px 0}
+#ver{font-size:16px;height:34px}
+.slot img{width:84%;height:84%}
+.slot canvas.iso{width:96%;height:96%}
+.bigslot,.tileslot{width:160px;height:160px}
+.bigslot img,.bigslot canvas{width:156px;height:156px}
+.bigslot canvas.iso{width:156px;height:156px}
+.tileslot{background-size:54px 54px}
+.paths td{font-size:16px}
+.paths .pv{font-size:15px}
+.paths .pl{font-size:15px}
+.paths td.pbtn{width:270px;min-width:270px}
+table.paths td:nth-child(3){width:270px}
+.dn{font-size:28px}
+.dsub{font-size:17px}
+.sh{font-size:18px}
+.cap{font-size:15px}
+.itl{font-size:23px}
+.invhead b{font-size:19px}
+.prep{font-size:12px;color:#7d9a7d;margin-left:10px;white-space:nowrap}
+
+/* ================= v34：jar 定位/解压按钮 + 提取进度条 ================= */
+.gridwrap{position:relative}
+.btn.mini{font-size:12px;padding:2px 7px;margin-left:2px;text-shadow:1px 1px 0 var(--ink)}
+.extract{position:absolute;left:8px;right:8px;top:8px;z-index:8;display:flex;align-items:center;gap:8px;
+  padding:6px 9px;background:rgba(20,20,20,.90);border:1px solid #000;color:#eee;font-size:13px;
+  box-shadow:inset 0 1px 0 #555,0 2px 8px rgba(0,0,0,.45)}
+.extract[hidden]{display:none}
+.extract .ebar{flex:1;height:8px;background:#2a2a2a;border:1px solid #000;box-shadow:inset 0 1px 0 #111;overflow:hidden}
+.extract .ebar i{display:block;height:100%;width:0;background:#5f9e3f;box-shadow:inset 0 -2px 0 #3f6e2a;transition:width .18s linear}
+.extract #extractPct{min-width:42px;text-align:right;color:#cfe6bf}
+.extract .ebar i.indet{width:100%;animation:indet 1.1s linear infinite;background:linear-gradient(90deg,#3f6e2a,#8ccf66,#3f6e2a);background-size:220% 100%}
+@keyframes indet{from{background-position:120% 0}to{background-position:-120% 0}}
+
+/* v35：jar 操作独立一行，按钮更清楚 */
+.jarops{display:flex;align-items:center;gap:8px;margin-top:1px}
+.jarops .btn.jarbtn{font-size:13px;padding:3px 10px;flex:0 0 auto;text-shadow:1px 1px 0 var(--ink)}
+.jarnote{font-size:12px;color:#3f5f3f;margin-left:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+
+/* v36：磁盘缓存图标（96x96 png）与三个 jar 按钮 */
+.slot img.iso{width:96%;height:96%}
+.jarops .jarnote{max-width:160px}
+.dirrow .jarnote{max-width:none;flex:1 1 auto;min-width:0}
+
+/* v50：资源包预览 / 工具行 / 诊断弹窗 / 大图 */
+.toolrow{display:flex;align-items:center;gap:8px;margin-top:1px;flex-wrap:wrap}
+.toolrow select{max-width:220px}
+.dirrow{display:flex;align-items:center;gap:6px;margin-top:1px;flex-wrap:wrap}
+.btn.mini{font-size:12px;padding:2px 8px}
+.packcell .bigslot{background:#2a2a2a}
+.packcell .cap{max-width:170px;text-align:center;line-height:1.35}
+.packnone{display:flex;align-items:center;justify-content:center;width:150px;height:150px;background:#2a2a2a;color:#9a9a9a;font-size:12px;text-align:center;padding:8px;box-sizing:border-box}
+.bigslot{cursor:zoom-in}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:90}
+.modal[hidden]{display:none}
+.modalbox{position:relative;background:#242424;border:2px solid #6a6a6a;box-shadow:0 10px 40px rgba(0,0,0,.6);max-width:92vw;max-height:88vh;overflow:auto;padding:14px 16px}
+.modalx{position:sticky;top:0;float:right;margin-left:8px;background:#3a3a3a;color:#eee;border:1px solid #777;font-size:18px;line-height:1;padding:2px 8px;cursor:pointer}
+.modalbody{color:#d8d8d8;font-size:15px;line-height:1.55}
+.modalbody h3{font-size:15px;margin:0 0 8px;color:#fff}
+.modalbody table{width:100%;border-collapse:collapse;margin:6px 0}
+.modalbody td,.modalbody th{padding:3px 8px;border-bottom:1px solid #3d3d3d;text-align:left;vertical-align:top}
+.modalbody .btn{margin:2px 4px 2px 0}
+.bigview{display:flex;align-items:center;justify-content:center;min-height:min(72vh,520px)}
+.lightimg{display:block;max-width:80vw;max-height:72vh;image-rendering:pixelated;background:#111;flex:0 0 auto}
+.cmthumb{width:28px;height:28px;image-rendering:pixelated;margin-right:4px;vertical-align:middle}
+.cmrow{grid-template-columns:150px auto auto 1fr}
+.ovrsum{font-size:12px;color:#3f5f3f;margin:2px 0 4px}
+.diagpre{font-size:12px;line-height:1.45;background:#1b1b1b;border:1px solid #000;padding:8px;max-height:46vh;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.diagbtns{margin-top:8px}
+.modalbody .diagbtns .btn{font-size:12px}
+/* ---- 诊断页（1.6.13） ---- */
+.diagbox{max-height:56vh;overflow:auto;margin:8px 0;text-align:left}
+.diagsec{border:1px solid #444;border-radius:6px;padding:8px 10px;margin:8px 0;background:rgba(0,0,0,.18)}
+.diagsec h4{margin:0 0 6px;font-size:13px;color:#ffd479}
+.diagrow{display:flex;gap:10px;font-size:12px;line-height:1.7}
+.diagrow b{flex:0 0 96px;color:#9fd3ff;font-weight:600}
+.diagrow span{flex:1;white-space:pre-wrap;word-break:break-all;color:#ddd}
+.diaghint{margin:6px 0 0;font-size:11px;color:#8a8a8a;line-height:1.5}
+
+/* ---- v70：图标缺口、版本并排对比、3D 预览 ---- */
+.gapnote{font-size:11px;color:#8a8f98;margin:0 6px;white-space:nowrap;cursor:default}
+.gapnote.warn{color:#e8c15a;cursor:pointer;text-decoration:underline dotted}
+#grid .slot.gap::after{content:"缺";position:absolute;right:3px;bottom:2px;font-size:9px;line-height:1;
+  color:#ffd479;background:rgba(0,0,0,.55);padding:1px 3px;border-radius:3px;pointer-events:none}
+#grid .slot{gap:0}
+
+.cmpwrap{display:flex;gap:14px;align-items:flex-start}
+.cmpcol{flex:1 1 0;min-width:0;background:rgba(0,0,0,.18);border:1px solid #3a3a3a;border-radius:8px;padding:10px}
+.cmpsel{width:100%;margin-bottom:6px}
+.cmphead{font-weight:700;color:#e8e8e8;margin-bottom:6px}
+.cmpicon{display:flex;justify-content:center;align-items:center;height:150px;margin-bottom:6px}
+.cmpicon canvas.cmpimg,.cmpicon img.cmpimg{width:150px;height:150px;max-width:150px;max-height:150px;object-fit:contain;image-rendering:pixelated}
+.cmpsum{font-size:12px;color:#cfd3da;margin:4px 0 8px}
+.cmpbody .paths{width:100%}
+
+.dirsp{flex:1 1 auto}
+.btn.mini.quiet{opacity:.62}
+.btn.mini.quiet:hover{opacity:1}
+/* v80 Blockbench 入口：左上角图标（浮动在分类标签左边） */
+.invcol{position:relative}
+.bbbtn{position:absolute;left:-56px;top:0;width:48px;height:48px;padding:0;border:1px solid #3a3a3a;border-radius:9px;background:#f7f7f7;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.35);z-index:6;transition:transform .12s,border-color .12s}
+.bbbtn:hover{border-color:#00aff0;transform:translateY(-1px)}
+.bbbtn:active{transform:none}
+.bbbtn img{width:38px;height:38px;display:block}
+/* v81 打包材质包按钮与弹窗 */
+.packbtn{top:56px}
+.packbtn svg{width:28px;height:28px;display:block}
+.packdlg{min-width:560px;color:#eaeaea;font-size:15px}
+.packdlg h3{margin:0 0 10px;color:#fff;font-size:19px}
+.packhint{color:#bdbdbd;font-size:13.5px;line-height:1.6;margin:0 0 12px}
+.packrow{display:flex;align-items:center;gap:10px;margin:9px 0}
+.packrow label{width:56px;flex:none;color:#cfcfcf;font-size:14.5px;font-weight:700}
+.packinput{flex:1;min-width:0;background:#202020;border:1px solid #3a3a3a;color:#eee;padding:7px 9px;border-radius:5px;font-size:14px;font-family:inherit}
+select.packinput{height:32px}
+.packprog{color:#9fd8ff;font-size:13.5px;min-height:18px;margin:8px 0 0}
+.packcheckline{display:flex;align-items:center;gap:8px;margin:10px 0 2px;color:#222!important;font-size:14px}
+.packcheckline input{width:16px;height:16px;margin:0;accent-color:#6fbf3f;flex:none}
+.packcheckline label{flex:none;cursor:pointer;font-weight:700;color:#222!important}
+.packbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+/* v82 新建材质包按钮 */
+.newpackbtn{top:112px}
+.newpackbtn svg{width:28px;height:28px;display:block}
+/* v84 三个入口按钮的常显文字说明 */
+.bblabel{
+  position:absolute;right:calc(100% + 58px);transform:translateY(-50%);
+  white-space:nowrap;color:#fff;font-size:clamp(14px,0.95vw,17px);font-weight:800;letter-spacing:.3px;
+  text-shadow:2px 2px 0 #2b2b2b;
+  background:linear-gradient(180deg,rgba(34,34,34,.96),rgba(14,14,14,.96));
+  border:1px solid #6a6a6a;border-radius:7px;padding:5px 10px;
+  box-shadow:0 2px 8px rgba(0,0,0,.45);pointer-events:none;z-index:7;
+}
+.bblabel-bb{top:24px;min-width:96px;text-align:center}
+.bblabel-bb.bb-missing{
+  width:108px;min-width:0;white-space:normal;text-align:center;
+  font-size:11px;line-height:1.3;padding:4px 6px;
+  color:#ffd2d2;border-color:#a34a4a;
+  background:linear-gradient(180deg,rgba(74,20,20,.98),rgba(40,10,10,.98));
+}
+.bblabel-bb.bb-missing .bbmiss{display:block;color:#ffb3b3;font-size:11px}
+.bblabel-bb.bb-missing .bbname{display:block;color:#fff;font-size:13px;font-weight:800}
+.bblabel-pack{top:80px}
+.bblabel-other{top:200px}
+.otherbtn{top:176px}
+.otherbtn svg{width:27px;height:27px;display:block}
+/* 新建按钮左侧的箭头引导卡：箭头尖端正好指向按钮中心 */
+.np-guide{
+  position:absolute;right:calc(100% + 58px);top:112px;z-index:30;
+  width:clamp(96px,calc((100vw - 1132px)/2 - 72px),280px);
+  padding:8px 10px;color:#fff;font-weight:700;font-size:13px;line-height:1.45;
+  background:linear-gradient(180deg,#2b2b2b,#151515);
+  border:2px solid #ffd166;border-radius:9px;
+  box-shadow:0 4px 18px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.45);
+  pointer-events:none;
+}
+.np-guide::after{
+  content:'';position:absolute;right:-12px;top:24px;transform:translateY(-50%);
+  border-top:10px solid transparent;border-bottom:10px solid transparent;border-left:12px solid #ffd166;
+  filter:drop-shadow(1px 0 0 #8a6d1a);
+}
+.np-guide-title{display:block;font-size:15px;line-height:1.35;font-weight:800;color:#fff;letter-spacing:.3px}
+.np-guide-text{display:none}
+/* 原来的零散按钮收进“其他功能”弹窗，DOM 保留以便沿用点击逻辑 */
+.jarops .btn, .dirrow .btn{display:none}
+.otherbox{min-width:540px;max-width:680px;color:#eaeaea}
+.otherbox h3{margin:0 0 6px;color:#fff;font-size:20px}
+.otherhint{margin:0 0 12px;color:#bdbdbd;font-size:13.5px;line-height:1.55}
+.othergroup{margin:12px 0}
+.othergroup h4{margin:0 0 7px;color:#ffd166;font-size:14px;font-weight:800;letter-spacing:.3px}
+.othergrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.otheritem{text-align:left;font-size:15px;padding:8px 11px}
+.otheritem:hover{border-color:#00aff0}
+/* ---- v83 新建/打包 材质包 ---- */
+.packdesc{height:auto;min-height:64px;resize:vertical;line-height:1.5;font:inherit;padding:7px 9px}
+.packcover{display:flex;align-items:center;gap:10px;min-width:0}
+.packfile{font-size:12px;color:#bdbdbd;max-width:330px}
+.packcv{width:80px;height:80px;image-rendering:pixelated;border:1px solid #444;border-radius:5px;background:#1b1b1b;flex:none}
+/* ================= v84：整体文本再加粗一档 / 放大一档 ================= */
+body{font-size:18px;font-weight:600}
+body b,body strong{font-weight:800}
+.itl{font-size:25px;font-weight:800}
+.invhead b{font-size:21px}
+.dn{font-size:30px}
+.dsub{font-size:17px;font-weight:700}
+.sh{font-size:19px}
+.btn{font-size:18px;font-weight:700}
+.vlab,#ver{font-weight:700}
+#q{font-size:17px}
+/* ================= v85：预览/版本/小按钮同步放大，避免只放大标题 ================= */
+select#ver{font-size:16px;height:32px;font-weight:700}
+.vlab{font-size:16px;font-weight:800}
+#packSel{font-size:16px;font-weight:700;height:30px;max-width:360px}
+.jarops .btn.jarbtn{font-size:16px;padding:5px 12px}
+.btn.mini{font-size:14px;padding:3px 9px}
+.invhead .cnt{font-size:16px;font-weight:700}
+.cap{font-size:16px}
+.invfoot{font-size:16px}
+.dlabel{font-size:15px}
+/* v86：生物分类优先使用红河素材站下载的图标 */
+.slot img.mobicon{width:96%;height:96%;object-fit:contain;image-rendering:auto}
+.mobbig{width:240px;height:240px;object-fit:contain;image-rendering:auto;display:block}
+.mobview{position:relative;display:flex;align-items:center;justify-content:center;min-height:250px;background:#151515;border:1px solid #666;border-radius:6px;margin:2px 0 8px;overflow:hidden}
+.mobcap{position:absolute;left:10px;top:8px;color:#ddd;font-size:14px;font-weight:700;background:rgba(0,0,0,.45);padding:3px 7px;border-radius:4px;pointer-events:none}
+.mobhint{position:absolute;right:10px;bottom:8px;color:#bbb;font-size:12px;background:rgba(0,0,0,.45);padding:3px 6px;border-radius:4px;pointer-events:none}
+.morefiles{margin:6px 0 4px;border:1px solid #555;border-radius:4px;padding:4px 8px;background:rgba(0,0,0,.12)}
+.morefiles>summary{cursor:pointer;color:#111;font-size:13px;font-weight:600;padding:3px 0}
+.morefiles table.paths{margin-top:4px}
+/* v87 铠甲：玩家穿戴 3D 预览 */
+.armorview{position:relative;width:100%;height:340px;margin:2px 0 8px;background:#151515;border:1px solid #666;border-radius:6px;overflow:hidden;cursor:grab}
+.armorview:active{cursor:grabbing}
+.armorview canvas{display:block;width:100%;height:100%}
+.armorview .avcap{position:absolute;left:10px;top:8px;color:#ddd;font-size:14px;font-weight:700;background:rgba(0,0,0,.45);padding:3px 7px;border-radius:4px;pointer-events:none}
+.armorview .avhint{position:absolute;right:10px;bottom:8px;color:#bbb;font-size:12px;background:rgba(0,0,0,.45);padding:3px 6px;border-radius:4px;pointer-events:none}
+/* v85 宽窗口下让底部页签始终留在窗口内（生物/穿戴装甲等分类不能被裁掉） */
+@media (min-width:900px){
+  body{overflow:hidden}
+  .scrim{height:100vh;min-height:0;overflow:hidden;align-items:stretch;padding:16px 18px 24px}
+  .gui{height:100%;margin:0 auto;padding-top:10px;padding-bottom:12px}
+  .invcol{height:100%;min-height:0}
+  .invcol>.panel.inv{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  .gridwrap{min-height:0;flex:1}
+  .grid{height:100%}
+}
+
+/* v88: 生物详情改用网络图标，不再用 3D 渲染预览 */
+.big .mobiconbig{width:160px;height:160px;object-fit:contain;image-rendering:pixelated}
+
+/* v90: 说明文字整体更清楚 */
+.pnote{color:#3a3a3a;font-size:14px;line-height:1.6}
+
+/* v90: 关键说明文字更醒目 */
+.pnote.keynote{color:#1f1f1f;font-weight:600;font-size:14.5px;line-height:1.65;background:#e5e5e5;
+  border-left:4px solid #4f7a2c;padding:7px 9px;margin:7px 0}
+
+/* v90: 左侧分类栏做成独立页脚，物品格可滚动，不再压到分类按钮 */
+@media (min-width:900px){
+  .invcol>.panel.inv{padding-bottom:8px}
+  .gridwrap{min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding-right:2px;scrollbar-width:thin}
+  .grid{height:auto;min-height:0;align-content:start}
+  .tabstrip.bottom{flex:0 0 auto;margin:8px 0 0;padding:6px 6px 4px;
+    background:linear-gradient(#c7c7c7,#a6a6a6);border:2px solid #373737;
+    border-bottom-color:#fff;border-right-color:#fff;border-radius:2px;
+    box-shadow:inset 2px 2px 0 #e6e6e6,inset -2px -2px 0 #7b7b7b;overflow-x:auto;overflow-y:hidden}
+  .tabstrip.bottom .tab{width:44px;height:44px;flex:0 0 auto;margin:0 2px 0 0;
+    border:2px solid #373737;border-radius:2px;background:#8f8f8f;
+    box-shadow:inset 2px 2px 0 #b9b9b9,inset -2px -2px 0 #666}
+  .tabstrip.bottom .tab.on{height:44px;background:#d6d6d6;
+    box-shadow:inset 2px 2px 0 #fff,inset -2px -2px 0 #8a8a8a}
+  .tabstrip.bottom .tab img{width:24px;height:24px}
+}
+
+/* v91: 上下分类按钮统一为同一种 MC 方形按钮，去掉外层长条框 */
+.tabstrip{display:flex;gap:3px;padding:0;position:relative;z-index:3;background:none;border:0;box-shadow:none}
+.tabstrip.top{height:42px;margin:0 0 4px;align-items:flex-end;overflow:visible}
+.tabstrip.bottom{margin:8px 0 0;overflow:visible}
+.tabstrip .tab,.tabstrip.top .tab,.tabstrip.bottom .tab{width:40px;height:40px;padding:0;flex:0 0 auto;
+  background:#8f8f8f;border:2px solid #373737;border-radius:2px;display:grid;place-items:center;
+  box-sizing:border-box;overflow:hidden;position:relative;z-index:1;
+  box-shadow:inset 2px 2px 0 #b9b9b9,inset -2px -2px 0 #666}
+.tabstrip .tab:hover,.tabstrip.top .tab:hover,.tabstrip.bottom .tab:hover{background:#a4a4a4}
+.tabstrip .tab.on,.tabstrip.top .tab.on,.tabstrip.bottom .tab.on{width:40px;height:40px;background:#d6d6d6;
+  box-shadow:inset 2px 2px 0 #fff,inset -2px -2px 0 #8a8a8a;z-index:2}
+.tabstrip .ticon{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;pointer-events:none}
+.tabstrip .tab img,.tabstrip .ticon img,.tabstrip .ticon canvas{width:28px;height:28px;
+  max-width:28px;max-height:28px;display:block;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+
+
+/* 原版物品详情的材质替换预览 */
+.packpreviewcell{max-width:170px}
+.packpreviewcell .bigslot{width:150px;height:150px}
+select.packpreview{width:150px;height:28px;flex:0 0 auto;font-size:11px;padding:4px 6px}
+
+/* ---------------- 新手教程：像素方块风格 ---------------- */
+.tut-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,22,10,.78);opacity:0;transition:opacity .18s ease;image-rendering:pixelated}
+.tut-overlay.tut-show{opacity:1}
+.tut-overlay.tut-out{opacity:0}
+.tut-card{width:min(760px,94vw);max-height:91vh;overflow:auto;background:#c6c6c6;border:4px solid #161616;box-shadow:inset -4px -4px 0 #555,inset 4px 4px 0 #fff,0 0 0 4px #000,0 14px 0 rgba(0,0,0,.32);animation:tutpop .22s ease-out both}
+@keyframes tutpop{from{transform:translateY(14px) scale(.97)}to{transform:translateY(0) scale(1)}}
+.tut-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:#2e5b1f;border-bottom:4px solid #161616;color:#fff;text-shadow:2px 2px 0 #1b1b1b;letter-spacing:.5px;font-size:12px;font-weight:700}
+.tut-brand{display:flex;align-items:center;gap:8px;min-width:0}
+.tut-grass{width:14px;height:14px;display:inline-block;background:#6abf3a;border:2px solid #1b1b1b;box-shadow:inset 0 -4px 0 #8a5a32}
+.tut-skip{border:0;background:#8b8b8b;color:#fff;font:inherit;font-size:11px;padding:5px 10px;cursor:pointer;text-shadow:1px 1px 0 #333;box-shadow:inset 2px 2px 0 #d8d8d8,inset -2px -2px 0 #555,0 0 0 2px #1b1b1b}
+.tut-main{display:flex;gap:22px;padding:22px 24px 8px;align-items:stretch}
+.tut-art{width:230px;flex:none;min-height:220px;position:relative;display:flex;align-items:center;justify-content:center;perspective:650px;overflow:hidden;border:4px solid #4a4a4a;background:linear-gradient(#7fc7e8 0 55%,#8bc34a 55% 100%);box-shadow:inset -4px -4px 0 #555,inset 4px 4px 0 #fff}
+.tut-art:before{content:"";position:absolute;inset:55% 0 0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 10px,transparent 10px 20px),repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 10px,transparent 10px 20px)}
+.tut-cube{width:104px;height:104px;position:relative;transform-style:preserve-3d;transform:rotateX(-18deg) rotateY(-38deg);animation:tutspin 5.5s ease-in-out infinite;z-index:2}
+@keyframes tutspin{0%,100%{transform:rotateX(-18deg) rotateY(-38deg)}50%{transform:rotateX(-18deg) rotateY(-20deg)}}
+.tut-face{position:absolute;width:104px;height:104px;border:4px solid #2a1a0d;box-sizing:border-box;background-color:#8a5a32;background-image:linear-gradient(90deg,rgba(255,255,255,.10) 25%,transparent 25% 50%,rgba(0,0,0,.12) 50% 75%,transparent 75%),linear-gradient(0deg,rgba(255,255,255,.08) 25%,transparent 25% 50%,rgba(0,0,0,.14) 50% 75%,transparent 75%);background-size:26px 26px}
+.tut-top-face{background-color:#6abf3a;background-image:linear-gradient(90deg,#4d9428 25%,transparent 25% 50%,#8bd450 50% 75%,transparent 75%),linear-gradient(0deg,#3f7a20 25%,transparent 25% 50%,#7bcf45 50% 75%,transparent 75%);transform:rotateX(90deg) translateZ(52px)}
+.tut-left-face{filter:brightness(.72);transform:rotateY(-90deg) translateZ(52px)}
+.tut-front-face{transform:translateZ(52px)}
+.tut-shadow{position:absolute;left:50%;bottom:24px;width:126px;height:18px;transform:translateX(-50%);background:rgba(0,0,0,.28);filter:blur(1px);border-radius:50%;z-index:1}
+.tut-float{position:absolute;width:10px;height:10px;background:#fff;box-shadow:0 0 0 2px #1b1b1b;z-index:3;animation:tutfloat 2.8s ease-in-out infinite}
+.tut-float-a{left:24px;top:30px;background:#8bd450;animation-delay:-.8s}
+.tut-float-b{right:26px;bottom:44px;background:#f4d35e;animation-delay:-1.6s}
+@keyframes tutfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.tut-copy{flex:1;min-width:0;padding-top:2px}
+.tut-step{font-size:11px;letter-spacing:1px;color:#555;font-weight:700}
+.tut-step span{color:#2e5b1f}
+.tut-step b{color:#2e5b1f;font-size:14px}
+.tut-step em{font-style:normal;color:#777}
+.tut-title{margin:8px 0 10px;color:#1f1f1f;font-size:22px;line-height:1.3;text-shadow:1px 1px 0 #fff}
+.tut-text{margin:0;color:#3f3f3f;font-size:14px;line-height:1.8}
+.tut-emph{margin-top:14px;padding:10px 12px;background:#f4e7a1;border:3px solid #6b4b16;color:#3b2a08;font-weight:700;line-height:1.6;box-shadow:inset -3px -3px 0 #b89a4c,inset 3px 3px 0 #fff7c4}
+.tut-emph:before{content:"★ ";color:#8a5a00}
+.tut-dots{display:flex;gap:6px;margin-top:16px}
+.tut-dots i{display:block;width:12px;height:12px;background:#8b8b8b;box-shadow:inset 2px 2px 0 #555,inset -2px -2px 0 #fff}
+.tut-dots i.on{background:#5aa82f;box-shadow:inset 2px 2px 0 #3f7a20,inset -2px -2px 0 #b7ef8e}
+.tut-actions{display:flex;justify-content:flex-end;gap:8px;padding:10px 24px 18px}
+.tut-actions button{min-width:96px;padding:8px 16px;border:0;background:#8b8b8b;color:#fff;font:inherit;font-weight:700;text-shadow:2px 2px 0 #333;cursor:pointer;box-shadow:inset 2px 2px 0 #d8d8d8,inset -2px -2px 0 #555,0 0 0 2px #1b1b1b}
+.tut-actions .tut-next{background:#5aa82f;text-shadow:2px 2px 0 #2f5d0a;box-shadow:inset 2px 2px 0 #b7ef8e,inset -2px -2px 0 #2f5d0a,0 0 0 2px #1b1b1b}
+.tut-actions button:active{transform:translateY(2px)}
+.tut-actions .tut-prev:disabled{opacity:.45;cursor:default;transform:none}
+@media (max-width:640px){.tut-main{flex-direction:column;gap:14px;padding:16px 16px 4px}.tut-art{width:100%;min-height:170px}.tut-cube{transform:scale(.78) rotateX(-18deg) rotateY(-38deg)}.tut-title{font-size:19px}.tut-actions{padding:8px 16px 16px}}
+
+/* ---------------- 新手教程：聚光灯 ---------------- */
+.tutspot-overlay{position:fixed;inset:0;z-index:200;pointer-events:none;font-family:var(--f);opacity:0;transition:opacity .16s ease;image-rendering:pixelated}
+.tutspot-overlay.tutspot-show{opacity:1}
+.tutspot-overlay.tutspot-out{opacity:0}
+.tutspot-hole{position:fixed;border:4px solid #1a1a1a;box-shadow:0 0 0 3px #f4f4f4,0 0 0 7px #1a1a1a,0 0 0 9999px rgba(30,30,30,.82);pointer-events:none;transition:left .18s ease,top .18s ease,width .18s ease,height .18s ease;z-index:2}
+.tutspot-tip{position:fixed;width:360px;max-width:calc(100vw - 24px);background:#c6c6c6;border:4px solid #1a1a1a;box-shadow:inset -4px -4px 0 #555,inset 4px 4px 0 #fff,0 0 0 4px #000,0 10px 0 rgba(0,0,0,.32);pointer-events:auto;z-index:3;animation:tutspotpop .18s ease-out both}
+@keyframes tutspotpop{from{transform:translateY(6px) scale(.98)}to{transform:translateY(0) scale(1)}}
+.tutspot-tip:before{content:"";position:absolute;top:38px;width:12px;height:12px;background:#c6c6c6;border:4px solid #1a1a1a;transform:rotate(45deg);z-index:-1}
+.tutspot-tip.tutspot-right:before{left:-10px;border-right:0;border-top:0}
+.tutspot-tip.tutspot-left:before{right:-10px;border-left:0;border-bottom:0}
+.tutspot-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:#2e5b1f;border-bottom:4px solid #1a1a1a;color:#fff;font-size:12px;font-weight:700;text-shadow:2px 2px 0 #1b1b1b}
+.tutspot-brand{display:flex;align-items:center;gap:7px;letter-spacing:.5px}
+.tutspot-brand i{display:inline-block;width:12px;height:12px;background:#8bd450;border:2px solid #1a1a1a;box-shadow:inset 0 -4px 0 #8a5a32}
+.tutspot-skip{border:0;background:#8b8b8b;color:#fff;font:inherit;font-size:11px;padding:4px 8px;cursor:pointer;box-shadow:inset 2px 2px 0 #d8d8d8,inset -2px -2px 0 #555,0 0 0 2px #1a1a1a}
+.tutspot-body{padding:12px 14px 4px}
+.tutspot-step{font-size:10px;letter-spacing:1px;color:#555;font-weight:700}
+.tutspot-step b{font-size:13px;color:#2e5b1f}
+.tutspot-title{margin:5px 0 7px;font-size:18px;line-height:1.35;color:#1f1f1f;text-shadow:1px 1px 0 #fff}
+.tutspot-text{margin:0;font-size:13px;line-height:1.7;color:#3f3f3f}
+.tutspot-emph{margin-top:10px;padding:8px 10px;background:#f4e7a1;border:3px solid #6b4b16;color:#3b2a08;font-weight:700;line-height:1.55;box-shadow:inset -3px -3px 0 #b89a4c,inset 3px 3px 0 #fff7c4;font-size:13px}
+.tutspot-emph:before{content:"★ ";color:#8a5a00}
+.tutspot-dots{display:flex;gap:5px;margin-top:10px}
+.tutspot-dots i{display:block;width:10px;height:10px;background:#8b8b8b;box-shadow:inset 2px 2px 0 #555,inset -2px -2px 0 #fff}
+.tutspot-dots i.on{background:#5aa82f;box-shadow:inset 2px 2px 0 #3f7a20,inset -2px -2px 0 #b7ef8e}
+.tutspot-actions{display:flex;justify-content:flex-end;gap:6px;padding:9px 14px 13px}
+.tutspot-actions button{min-width:78px;padding:6px 10px;border:0;background:#8b8b8b;color:#fff;font:inherit;font-size:12px;font-weight:700;text-shadow:2px 2px 0 #333;cursor:pointer;box-shadow:inset 2px 2px 0 #d8d8d8,inset -2px -2px 0 #555,0 0 0 2px #1a1a1a}
+.tutspot-actions .tutspot-next{background:#5aa82f;text-shadow:2px 2px 0 #2f5d0a;box-shadow:inset 2px 2px 0 #b7ef8e,inset -2px -2px 0 #2f5d0a,0 0 0 2px #1a1a1a}
+.tutspot-actions button:active{transform:translateY(2px)}
+.tutspot-actions .tutspot-prev:disabled{opacity:.45;cursor:default;transform:none}
+
+/* ================= v100 MC PIXEL UI ================= */
+@font-face{
+  font-family:"Fusion Pixel";
+  src:url("fonts/fusion-pixel.woff2") format("woff2");
+  font-weight:normal;font-style:normal;font-display:swap;
+}
+:root{
+  --f:"Fusion Pixel","Microsoft YaHei","PingFang SC",monospace;
+  --panel:#c6c6c6;--slot:#8b8b8b;--dark:#373737;--light:#ffffff;
+  --ink:#2b2b2b;--ink2:#4a4a4a;
+  --mc-black:#111;--mc-line:#1b1b1b;--mc-green:#4f7a2c;--mc-green2:#6abf3a;
+  --mc-gold:#f2c94c;--mc-stone:#6f6f6f;--mc-deep:#242424;
+}
+html,body{height:100%}
+body{
+  font:12px/1.5 var(--f)!important;font-weight:400!important;
+  color:var(--ink);background:#141414;letter-spacing:0;
+  -webkit-font-smoothing:none;text-rendering:optimizeSpeed;
+}
+body b,body strong{font-weight:700!important}
+button,input,select,textarea{font-family:var(--f)!important}
+.scrim{
+  background:
+    linear-gradient(rgba(8,8,8,.42),rgba(8,8,8,.68)),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 2px,transparent 2px 6px),
+    radial-gradient(ellipse at 50% 38%, #2c302c 0%, #1a1d1a 55%, #101110 100%) fixed!important;
+  background-color:#171717!important;
+}
+.gui{
+  gap:12px;padding:10px;max-width:1176px;
+  background:linear-gradient(#3b3b3b,#242424);
+  border:4px solid #0b0b0b;
+  box-shadow:inset 0 0 0 3px #555,inset 0 0 0 7px #2b2b2b,0 0 0 4px #000,0 12px 0 rgba(0,0,0,.35);
+}
+.panel{
+  background:var(--panel)!important;border:4px solid var(--mc-line);
+  padding:9px;
+  box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #5a5a5a,0 0 0 2px #000!important;
+}
+.panel.detail{background:#cfcfcf!important}
+.invcol>.panel.inv{padding-bottom:9px}
+
+/* 左侧工具按钮 */
+.bbbtn{
+  width:44px!important;height:44px!important;
+  background:#7d7d7d!important;border:3px solid #141414!important;
+  box-shadow:inset 3px 3px 0 #c8c8c8,inset -3px -3px 0 #4b4b4b,0 0 0 2px #000!important;
+  image-rendering:pixelated;
+}
+.bbbtn:hover{background:#93b96e!important}
+.bbbtn:active{transform:translate(2px,2px)}
+.bbbtn img,.bbbtn svg{width:28px!important;height:28px!important;image-rendering:pixelated}
+.bblabel{
+  color:#fff!important;text-shadow:2px 2px 0 #161616!important;
+  font-size:11px!important;font-weight:700!important;letter-spacing:0;
+}
+
+/* 分类页签：统一 40 方块 */
+.tabstrip{background:none!important;border:0!important;box-shadow:none!important;gap:3px!important}
+.tabstrip .tab,.tabstrip.top .tab,.tabstrip.bottom .tab{
+  width:40px!important;height:40px!important;border:3px solid #151515!important;border-radius:0!important;
+  background:#727272!important;box-shadow:inset 2px 2px 0 #bdbdbd,inset -2px -2px 0 #3f3f3f,0 0 0 1px #000!important;
+}
+.tabstrip .tab:hover{background:#8f9f78!important}
+.tabstrip .tab.on{
+  background:#4f7a2c!important;border-color:#0d0d0d!important;
+  box-shadow:inset 2px 2px 0 #9ad46a,inset -2px -2px 0 #27450f,0 0 0 2px #d8ffb0!important;
+}
+.tabstrip .tab img,.tabstrip .ticon img,.tabstrip .ticon canvas{
+  width:26px!important;height:26px!important;max-width:26px!important;max-height:26px!important;
+}
+
+/* 物品栏标题条 */
+.invhead{
+  background:linear-gradient(#5b8b39,#3d6423)!important;
+  border:3px solid #101010;padding:5px 8px!important;margin:0 0 7px!important;
+  box-shadow:inset 2px 2px 0 #a5d276,inset -2px -2px 0 #24410f!important;
+  align-items:center!important;
+}
+.invhead b,#catname{font-size:16px!important;color:#fff!important;text-shadow:2px 2px 0 #15260a!important;letter-spacing:0}
+.invhead .cnt{font-size:12px!important;color:#e6ffd2!important;text-shadow:1px 1px 0 #1b2d0d}
+.invhead .prep,.invhead .sub{font-size:10px!important;color:#cfe7b7!important}
+.itl{font-size:14px!important;font-weight:700!important}
+
+/* 搜索 / 输入 / 下拉 */
+.field{
+  background:#111!important;border:3px solid #080808!important;border-radius:0!important;
+  box-shadow:inset 2px 2px 0 #333,inset -2px -2px 0 #666!important;padding:0 7px!important;
+}
+.field input{font-size:12px!important;color:#fff!important;text-shadow:1px 1px 0 #000!important;padding:6px 0!important}
+.field input::placeholder{color:#8c8c8c!important}
+.field:focus-within{box-shadow:inset 2px 2px 0 #333,inset -2px -2px 0 #666,0 0 0 3px #7ec850!important}
+.mag{width:8px!important;height:8px!important;border-color:#aaa!important}
+.mag::after{background:#aaa!important}
+.vlab{font-size:12px!important;font-weight:700!important;color:#2b2b2b!important}
+select#ver,#packSel,.rootin{
+  font-size:12px!important;font-weight:700!important;height:30px!important;
+  background:#111!important;color:#fff!important;border:3px solid #080808!important;border-radius:0!important;
+  box-shadow:inset 2px 2px 0 #333,inset -2px -2px 0 #666!important;padding:3px 6px!important;
+}
+select#ver:focus,#packSel:focus{outline:3px solid #7ec850;outline-offset:0}
+.fmt{font-size:10px!important;color:#4d4d4d!important}
+
+/* 按钮 */
+.btn{
+  background:#767676!important;color:#fff!important;border:3px solid #101010!important;border-radius:0!important;
+  font-size:12px!important;font-weight:700!important;text-shadow:2px 2px 0 #222!important;
+  padding:5px 10px!important;
+  box-shadow:inset 2px 2px 0 #c7c7c7,inset -2px -2px 0 #464646,0 0 0 1px #000!important;
+}
+.btn:hover{background:#8eaa75!important}
+.btn:active{box-shadow:inset 2px 2px 0 #464646,inset -2px -2px 0 #c7c7c7!important;padding-top:7px!important;padding-bottom:3px!important}
+.btn.mini{font-size:11px!important;padding:4px 7px!important}
+.jarops .btn.jarbtn{font-size:11px!important;padding:4px 8px!important}
+#btnIcons{background:#4f7a2c!important}
+#btnDiag{background:#5b5b5b!important}
+
+/* 物品格 */
+.grid{
+  background:#2b2b2b!important;border:3px solid #0c0c0c!important;padding:4px!important;
+  gap:2px!important;box-shadow:inset 2px 2px 0 #555,inset -2px -2px 0 #151515!important;
+}
+.slot{
+  background:#8b8b8b!important;
+  box-shadow:inset 2px 2px 0 #3b3b3b,inset -2px -2px 0 #fff!important;
+}
+.slot:hover{background:#a8a8a8!important;outline:2px solid #9ad46a;outline-offset:-2px}
+.slot.sel{
+  background:#5b8b39!important;
+  box-shadow:inset 2px 2px 0 #27450f,inset -2px -2px 0 #9ad46a,0 0 0 3px #d8ffb0!important;
+  outline:0!important;
+}
+.slot.sel img{filter:none}
+.slot img{width:32px!important;height:32px!important}
+.slot.empty{background:#777!important}
+.invfoot{
+  background:#3b3b3b!important;color:#fff!important;border:2px solid #101010!important;
+  padding:5px 7px!important;margin-top:6px!important;
+  box-shadow:inset 1px 1px 0 #6f6f6f,inset -1px -1px 0 #1d1d1d!important;
+  font-size:11px!important;
+}
+.invfoot #count{color:#e6ffd2!important;text-shadow:1px 1px 0 #111}
+.mcchk{font-size:10px!important;color:#e8e8e8!important}
+.mcchk i{background:#8b8b8b!important;border:1px solid #111!important;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #444!important}
+.mcchk input:checked + i{background:#4f7a2c!important}
+
+/* 详情 */
+.detail{background:#cfcfcf!important;padding:10px 14px 14px!important;border-color:#0e0e0e!important}
+.detail::-webkit-scrollbar{width:12px}
+.detail::-webkit-scrollbar-track{background:#555!important;box-shadow:inset 1px 1px 0 #222!important}
+.detail::-webkit-scrollbar-thumb{background:#a6a6a6!important;border:2px solid #2a2a2a!important;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #666!important}
+.dlabel{font-size:11px!important;color:#4d4d4d!important}
+.dhead{margin:0 0 8px!important;padding:0 0 6px!important;border-bottom:2px solid #8f8f8f}
+.dn{
+  font-size:22px!important;color:#fff!important;text-shadow:3px 3px 0 #252525!important;
+  background:#3b3b3b;border:3px solid #111;padding:5px 9px;margin:0 0 5px!important;
+  box-shadow:inset 2px 2px 0 #666,inset -2px -2px 0 #1a1a1a!important;line-height:1.25!important;
+}
+.dsub{font-size:11px!important;color:#333!important;font-weight:700!important}
+.did{font:11px Consolas,"Cascadia Mono",monospace!important;background:#111!important;color:#bdeaff!important;padding:2px 5px!important}
+.den{font-size:11px!important;color:#555!important}
+.dhead .btn{font-size:11px!important;padding:4px 8px!important}
+.sh{
+  font-size:14px!important;color:#fff!important;text-shadow:2px 2px 0 #222!important;
+  background:#4f7a2c;border:2px solid #101010;padding:4px 7px!important;margin:11px 0 5px!important;
+  box-shadow:inset 2px 2px 0 #8fbf63,inset -2px -2px 0 #2b4d16!important;
+}
+table.paths td{padding:4px 4px!important}
+.pl{width:64px!important;font-size:11px!important;color:#333!important;font-weight:700}
+.pv{font-size:11px!important;background:#4a4a4a!important;color:#dfffd0!important;border:2px solid #111;padding:4px 6px!important;text-shadow:none!important;box-shadow:inset 1px 1px 0 #777,inset -1px -1px 0 #222!important}
+.pv:hover{background:#5d7a48!important}
+.pbtn{width:112px!important;white-space:nowrap!important}
+.paths td.pbtn .btn{font-size:11px!important;padding:4px 6px!important;margin-left:3px}
+.pnote{font-size:12px!important;color:#333!important;line-height:1.65!important}
+.pnote.keynote{font-size:12px!important;background:#f3e6a4!important;border-left:4px solid #4f7a2c!important;color:#2b2208!important;padding:6px 9px!important}
+.cap{font-size:11px!important;color:#333!important}
+.bigslot,.tileslot{background:#8b8b8b!important;border:3px solid #111;box-shadow:inset 2px 2px 0 #3b3b3b,inset -2px -2px 0 #fff!important}
+.pvw{gap:14px!important}
+.morefiles{border:2px solid #6b6b6b!important;background:#bcbcbc!important;border-radius:0!important}
+.morefiles>summary{font-size:11px!important;color:#111!important}
+.nofile{background:#bdbdbd!important;border:2px solid #555!important;box-shadow:none!important}
+.nofile b{color:#7a1f1f!important}
+.empty{font-size:12px!important;color:#444!important}
+
+/* 滚动条 */
+.gridwrap::-webkit-scrollbar{width:10px}
+.gridwrap::-webkit-scrollbar-track{background:#444}
+.gridwrap::-webkit-scrollbar-thumb{background:#a6a6a6;border:2px solid #222;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #666}
+
+/* 悬浮提示 / toast */
+.tip{background:#1b1b1b!important;border:3px solid #111!important;outline:2px solid #8fbf63!important;outline-offset:-4px!important;color:#fff!important;font-size:12px!important;box-shadow:inset 2px 2px 0 #555,0 0 0 2px #000!important}
+.tip b{font-weight:700!important}
+.tip small{font-size:10px!important}
+.toast{background:#1b1b1b!important;border:3px solid #111!important;outline:2px solid #8fbf63!important;outline-offset:-4px!important;color:#fff!important;font-size:12px!important;text-shadow:none!important}
+
+/* 其他功能/弹层 */
+.otherbox{background:#c6c6c6!important;border:4px solid #111!important;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #5a5a5a!important;border-radius:0!important}
+.otherbox h3{font-size:18px!important;color:#fff!important;text-shadow:2px 2px 0 #222!important;background:#4f7a2c;padding:4px 7px;border:2px solid #111}
+.otherhint{font-size:12px!important;color:#333!important}
+.othergroup h4{font-size:13px!important;color:#2b4d16!important}
+.otheritem{font-size:12px!important}
+
+/* 教程聚光灯保持像素字体 */
+.tutspot-overlay,.tutspot-tip{font-family:var(--f)!important}
+.tutspot-title{font-size:18px!important}
+.tutspot-text{font-size:12px!important}
+.tutspot-step{font-size:10px!important}
+.tutspot-actions button{font-size:12px!important}
+
+/* v101 弹窗/侧栏像素统一 */
+.bblabel{
+  background:#2b2b2b!important;border:3px solid #111!important;border-radius:0!important;
+  box-shadow:inset 2px 2px 0 #5c5c5c,inset -2px -2px 0 #090909,0 0 0 2px #000!important;
+  padding:4px 8px!important;font-size:10px!important;line-height:1.35!important;
+  color:#fff!important;text-shadow:2px 2px 0 #111!important;white-space:normal!important;
+  min-width:96px!important;max-width:112px!important;text-align:left!important;
+}
+.np-guide{
+  background:#2b2b2b!important;border:3px solid #6b4b16!important;border-radius:0!important;
+  box-shadow:inset 2px 2px 0 #5c5c5c,inset -2px -2px 0 #090909,0 0 0 2px #000!important;
+  padding:6px 8px!important;width:112px!important;color:#ffe9a0!important;
+}
+.np-guide::after{border-left-color:#6b4b16!important}
+.np-guide-title{font-size:11px!important;line-height:1.4!important;color:#fff!important}
+.modal{background:rgba(8,8,8,.68)!important}
+.modalbox{
+  background:#c6c6c6!important;border:4px solid #111!important;border-radius:0!important;
+  box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #5a5a5a,0 0 0 3px #000,0 14px 0 rgba(0,0,0,.28)!important;
+  color:#2b2b2b!important;padding:10px 12px!important;
+}
+.modalx{background:#7a7a7a!important;color:#fff!important;border:3px solid #111!important;border-radius:0!important;
+  font-size:14px!important;padding:0 7px!important;box-shadow:inset 2px 2px 0 #c6c6c6,inset -2px -2px 0 #444!important}
+.modalbody{color:#2b2b2b!important;font-size:12px!important;line-height:1.6!important}
+.modalbody h3{color:#fff!important;font-size:16px!important;background:#4f7a2c;border:2px solid #111;padding:4px 7px;text-shadow:2px 2px 0 #222}
+.modalbody td,.modalbody th{border-bottom:1px solid #8f8f8f!important}
+.packdlg{color:#2b2b2b!important;font-size:12px!important}
+.packdlg h3{color:#fff!important;font-size:16px!important;background:#4f7a2c;border:2px solid #111;padding:4px 7px;text-shadow:2px 2px 0 #222}
+.packhint{color:#333!important;font-size:11px!important}
+.packrow label{color:#222!important;font-size:11px!important}
+.packinput{background:#111!important;color:#fff!important;border:3px solid #080808!important;border-radius:0!important;font-size:11px!important;padding:5px 7px!important}
+.packprog{color:#27450f!important;font-size:11px!important}
+.otherbox{color:#2b2b2b!important}
+.otherbox h3{background:#4f7a2c!important;color:#fff!important;border:2px solid #111!important;font-size:16px!important}
+.otherhint{color:#333!important;font-size:11px!important}
+.othergroup h4{color:#27450f!important;font-size:12px!important}
+.otheritem{font-size:11px!important;color:#fff!important}
+.nofile,.empty{font-family:var(--f)!important}
+/* 区块标题统一更像 MC 告示牌 */
+.sh,.othergroup h4{letter-spacing:0!important}
+
+/* v102：可读性 + 窄窗不被右侧详情挡住 */
+body{font-size:14px!important;line-height:1.55!important}
+button,input,select,textarea{font-size:13px!important}
+.bblabel{font-size:12px!important;max-width:124px!important;min-width:112px!important;padding:5px 8px!important}
+.np-guide{width:136px!important;border-color:#b9d99b!important;padding:7px 9px!important}
+.np-guide-title{font-size:12.5px!important;line-height:1.35!important}
+#btnNewPack{
+  background:#4f7a2c!important;border:3px solid #c9ed9d!important;
+  box-shadow:inset 2px 2px 0 #9ad46a,inset -2px -2px 0 #27450f,0 0 0 2px #0d0d0d,0 0 14px #8bd450!important;
+}
+#btnNewPack:hover{background:#669a3b!important;border-color:#e6ffc8!important}
+.paths .bbimport{
+  border:3px solid #c9ed9d!important;
+  box-shadow:0 0 0 2px #0d0d0d,0 0 14px #8bd450!important;
+}
+.paths .bbimport:hover{border-color:#e6ffc8!important}
+.dsub{font-size:13px!important;line-height:1.5!important}
+.dsub .did{font-size:12.5px!important}
+.dhead .btn{font-size:12.5px!important;padding:5px 9px!important}
+.btn{font-size:13px!important;padding:5px 9px!important}
+.btn.mini{font-size:12px!important;padding:4px 8px!important}
+table.paths td{padding:6px 5px!important}
+.pl{width:76px!important;font-size:12.5px!important}
+.pv{
+  font-size:13px!important;line-height:1.5!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-all!important;
+  padding:5px 7px!important;
+}
+.pnote{font-size:14.5px!important;line-height:1.7!important;color:#181818!important}
+.pnote.keynote{font-size:15px!important;line-height:1.7!important}
+.cap{font-size:13px!important;line-height:1.45!important;max-width:190px!important}
+table.paths td.pbtn{width:96px!important;min-width:96px!important;white-space:normal!important}
+.paths td.pbtn .btn{display:block!important;width:100%!important;margin:0 0 4px!important;font-size:12px!important;padding:4px 5px!important}
+.paths td.pbtn .fstat{display:block!important;white-space:normal!important;font-size:12px!important;line-height:1.4!important;margin-top:3px!important}
+.detail{overflow-x:hidden!important}
+.modalbody,.packdlg{font-size:13px!important;line-height:1.65!important}
+.otherhint{font-size:12.5px!important}
+.otheritem{font-size:12.5px!important}
+.packhint,.packrow label,.packinput,.packprog{font-size:12px!important}
+.tutspot-text{font-size:13.5px!important;line-height:1.6!important}
+.tutspot-actions button{font-size:13px!important}
+.tip{font-size:13px!important}
+.tip small{font-size:11px!important}
+.toast{font-size:13px!important}
+
+@media (max-width:1240px){
+  .scrim{padding-left:10px!important;padding-right:10px!important}
+  .gui{width:100%!important;max-width:100%!important;gap:10px!important;padding:8px 8px 10px 72px!important}
+  .invcol{width:52%!important;min-width:430px!important;flex:1 1 52%!important}
+  .invcol>.panel.inv{width:100%!important}
+  .gui .panel.detail{flex:1 1 48%!important;width:auto!important;min-width:360px!important;max-width:none!important}
+  .bblabel,.np-guide{display:none!important}
+}
+@media (max-width:1040px){
+  .gui{gap:8px!important;padding:6px!important}
+  .invcol{min-width:0!important;width:52%!important}
+  .gui .panel.detail{min-width:0!important;flex:1 1 48%!important}
+  .dsub .den{display:none!important}
+  .pl{width:64px!important}
+  table.paths td.pbtn{width:86px!important;min-width:86px!important}
+}
+
+/* v103：详情标签/路径/按钮再放大一档 */
+.vlab{font-size:14.5px!important;font-weight:800!important;letter-spacing:.45px!important}
+#ver,#packSel{font-size:13.5px!important}
+.dlabel{font-size:15px!important;letter-spacing:.4px!important;line-height:1.45!important}
+.dsub{font-size:14.5px!important;letter-spacing:.35px!important;line-height:1.55!important}
+.dsub .did{font-size:13.5px!important;letter-spacing:.2px!important}
+.dsub .den{font-size:13.5px!important}
+.dn{font-size:23px!important;letter-spacing:.4px!important}
+.sh{font-size:16.5px!important;letter-spacing:.45px!important;line-height:1.5!important}
+table.paths td{padding:8px 6px!important}
+.pl{width:88px!important;font-size:14.5px!important;line-height:1.5!important;letter-spacing:.35px!important}
+.pv{font-size:14px!important;line-height:1.6!important;letter-spacing:.15px!important;min-height:30px!important}
+.pnote{font-size:15px!important;line-height:1.7!important;letter-spacing:.2px!important}
+.pnote.keynote{font-size:15.5px!important}
+.cap{font-size:14px!important;line-height:1.5!important;letter-spacing:.3px!important}
+.btn{font-size:14px!important;min-height:32px!important;padding:6px 11px!important;letter-spacing:.35px!important}
+.btn.mini{font-size:13px!important;min-height:28px!important;padding:5px 9px!important}
+.dhead .btn{font-size:14px!important;min-height:32px!important;padding:6px 10px!important}
+table.paths td.pbtn{width:108px!important;min-width:108px!important}
+.paths td.pbtn .btn{font-size:13px!important;min-height:30px!important;padding:5px 6px!important;letter-spacing:.25px!important;margin-bottom:5px!important}
+.paths td.pbtn .fstat{font-size:13px!important;letter-spacing:.2px!important}
+.packinput{font-size:13px!important;min-height:32px!important;letter-spacing:.2px!important}
+.modalbody,.packdlg{font-size:14px!important;line-height:1.7!important;letter-spacing:.2px!important}
+.otherhint{font-size:13.5px!important}
+.otheritem{font-size:13.5px!important;letter-spacing:.2px!important}
+.packhint,.packrow label,.packprog{font-size:13px!important}
+.tutspot-text{font-size:14.5px!important;line-height:1.7!important}
+.tutspot-actions button{font-size:14px!important}
+.tip{font-size:14px!important}
+.toast{font-size:14px!important}
+.dlabel,.dsub,.vlab,.sh,.pl,.pv,.pnote,.cap,.btn,.modalbody,.packdlg,.otherhint,.otheritem,.packhint,.packrow label,.tutspot-text,.bblabel,.np-guide,.np-guide-title{letter-spacing:.55px!important}
+.btn,.paths td.pbtn .btn{letter-spacing:.6px!important}
+.bblabel{font-size:13px!important;line-height:1.5!important}
+.np-guide-title{font-size:13px!important;line-height:1.5!important}
+.paths td.pbtn .btn{font-size:13.5px!important;min-height:32px!important}
+@media (max-width:1240px){
+  .gui{padding-left:64px!important}
+  .invcol{width:50%!important;flex:1 1 50%!important}
+  .gui .panel.detail{flex:1 1 50%!important}
+  .pl{width:76px!important}
+  table.paths td.pbtn{width:100px!important;min-width:100px!important}
+  .gui{padding-left:158px!important}
+  .bblabel,.np-guide{display:block!important}
+  .bblabel{
+    min-width:112px!important;max-width:112px!important;
+    right:calc(100% + 58px)!important;
+    font-size:13px!important;line-height:1.5!important;letter-spacing:.55px!important;
+    padding:5px 7px!important;
+  }
+  .bblabel-bb.bb-missing{width:112px!important;min-width:112px!important}
+  .np-guide{width:112px!important;right:calc(100% + 58px)!important;padding:7px 8px!important}
+  .np-guide-title{font-size:13px!important;line-height:1.5!important;letter-spacing:.5px!important}
+}
+
+/* v107: footer wrap + remove black grid backplate */
+.invfoot{
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+  gap:3px 8px!important;height:auto!important;min-height:32px!important;max-height:70px!important;
+  overflow:auto!important;white-space:normal!important;font-size:11px!important;
+  padding:4px 7px!important;box-sizing:border-box!important;
+}
+.invfoot #count{flex:0 0 auto!important;white-space:nowrap!important}
+.invfoot .mcchk{white-space:nowrap!important;margin:0!important}
+#grid{
+  background:rgb(43,43,43)!important;
+  border:3px solid rgb(12,12,12)!important;
+  box-shadow:inset 2px 2px 0 rgb(85,85,85), inset -2px -2px 0 rgb(21,21,21)!important;
+}
+
+/* v109: remove gui backplate in empty regions, keep panels only */
+.gui{background:transparent!important;border:0!important;box-shadow:none!important;}
+
+/* v110: move right detail panel down */
+.panel.detail{position:relative!important;top:46px!important;}
+
+
+/* v112: 安装材质包入口（Blockbench 与 打包材质包 之间） */
+#btnInstallPack{top:56px!important}
+.installbtn svg{width:28px!important;height:28px!important;display:block;image-rendering:pixelated}
+.packbtn{top:112px!important}
+.newpackbtn{top:168px!important}
+.np-guide{top:168px!important}
+.otherbtn{top:232px!important}
+.bblabel-install{top:80px}
+.bblabel-pack{top:136px!important}
+.bblabel-other{top:256px!important}
+/* v113: 其他功能下面的刷新按钮 */
+#btnRefresh{top:288px!important}
+.refreshbtn svg{width:28px!important;height:28px!important;display:block;image-rendering:pixelated}
+.bblabel-refresh{top:312px!important}
+
+@media (min-width:900px) and (max-width:1240px){
+  .bblabel{min-width:108px!important;max-width:108px!important}
+  .np-guide{width:108px!important}
+}
+
+/* mod-required notice */
+.pnote.modnote{
+  background:#fff0f0!important;
+  border:2px solid #b3261e!important;
+  border-left:6px solid #b3261e!important;
+  color:#7f1010!important;
+  font-weight:700!important;
+  box-shadow:inset 0 0 0 1px #ffd7d7!important;
+}
+.pnote.modnote::before{
+  content:none;
+}
+
+/* ===== 游戏UI 分类（在穿戴护甲旁边新增；只新增规则，不改动已有分类） ===== */
+/* 底部页签：新分类让页签多了一个，放不下时换行，不撑出面板 */
+.tabstrip.bottom{flex-wrap:wrap;row-gap:3px}
+/* 书未渲染好时的文字占位 */
+.tabstrip .ticon .tglyph{
+  font:700 13px/1 Consolas,"Cascadia Mono",monospace!important;
+  color:#e8e8e8!important;letter-spacing:.5px!important;text-shadow:2px 2px 0 #111!important;
+}
+.tabstrip .tab.on .ticon .tglyph{color:#141414!important;text-shadow:none!important}
+/* 网格格子：界面贴图按比例塞进格子（覆盖 .slot img 的 32px 固定尺寸） */
+.slot img.guitex{
+  width:96%!important;height:96%!important;margin:auto!important;
+  object-fit:contain!important;image-rendering:pixelated!important;
+}
+/* 详情大图：按原图整数倍放大，不看 128/156px 固定框 */
+.pcell.guicell{gap:4px}
+.bigslot.guibigslot{
+  width:auto!important;min-width:120px!important;height:auto!important;min-height:120px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:8px!important;cursor:default!important;overflow:auto!important;
+}
+.bigslot img.guibigimg{display:block!important;image-rendering:pixelated!important;flex:0 0 auto!important}
+.pcell.guicell .cap{max-width:300px!important;white-space:normal!important;text-align:center!important}
+.setgrid{display:flex;flex-direction:column;gap:10px;margin:10px 0;max-width:680px;text-align:left}
+.setrow{display:flex;gap:12px;align-items:center}
+.setlabel{flex:0 0 96px;color:#9fd3ff;font-size:12px}
+.setrow .packinput{flex:1;min-width:240px}
+.setline{display:flex;gap:8px;align-items:center;flex:1}
+.setcheck{display:flex;gap:8px;align-items:center;font-size:12px;color:#ddd}
+.updnotes{max-height:180px;overflow:auto;background:#1b1b1b;border:1px solid #000;padding:8px;font-size:12px;color:#ddd;white-space:pre-wrap}

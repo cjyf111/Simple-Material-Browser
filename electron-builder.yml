@@ -1,0 +1,47 @@
+appId: com.electron.mcpackviewer
+productName: 材质包观览器
+copyright: Copyright © 2026 CJYF
+electronVersion: 38.8.6
+electronLanguages:
+  - zh-CN
+  - en-US
+
+directories:
+  output: ../dist
+  buildResources: build
+
+files:
+  - main.js
+  - preload.js
+  - package.json
+  - app/**/*
+
+extraFiles:
+  - 使用说明.txt
+
+asar: true
+compression: maximum
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+  artifactName: 材质包观览器-${version}-Setup.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: 材质包观览器
+  include: build/installer.nsh
+  guid: 5e159dfc-aaaa-5916-8c04-7a58a19c134e
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  artifactName: 材质包观览器-${version}-Setup.${ext}

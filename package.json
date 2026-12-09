@@ -1,0 +1,15 @@
+{
+  "name": "mcpackviewer",
+  "productName": "材质包观览器",
+  "version": "1.7.0",
+  "description": "Minecraft 材质包/模型查看器",
+  "main": "main.js",
+  "author": "CJYF",
+  "license": "MIT",
+  "scripts": {
+    "build": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron-builder": "25.1.8"
+  }
+}
