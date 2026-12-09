@@ -900,6 +900,8 @@ function createWindow() {
   try {
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     win.webContents.on('will-navigate', (ev) => { try { ev.preventDefault(); } catch (e) { } });
+    win.webContents.on('will-attach-webview', (ev) => ev.preventDefault());
+    win.webContents.session.setPermissionRequestHandler((wc, permission, cb) => cb(false));
   } catch (e) { }
   try { if (s.zoom && s.zoom >= 0.75 && s.zoom <= 1.6) win.webContents.setZoomFactor(s.zoom); } catch (e) { }
   const saveBounds = () => {
@@ -4243,8 +4245,17 @@ ipcMain.handle('armorSets', async (e, ver, packPath, packKind) => {
 });
 
 ipcMain.handle('openPath', async (e, p) => {
-  if (!p) return '';
-  return shell.openPath(p);
+  try {
+    const abs = path.resolve(String(p || ''));
+    if (!abs) return 'invalid';
+    const st = await fs.promises.stat(abs).catch(() => null);
+    if (!st) return 'not-found';
+    /* 只允许打开已存在的文件/目录；拒绝可执行与脚本类扩展名，防止渲染进程被利用后拉起任意程序 */
+    if (st.isFile() && /\.(exe|bat|cmd|ps1|psm1|msi|scr|com|vbs|vbe|js|jse|wsf|wsh|lnk|hta|reg|msc|cpl|jar)$/i.test(abs)) return 'blocked';
+    return await shell.openPath(abs);
+  } catch (err) {
+    return String((err && err.message) || err);
+  }
 });
 
 ipcMain.handle('openUrl', async (e, url) => {
