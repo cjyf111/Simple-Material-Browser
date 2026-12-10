@@ -1,7 +1,7 @@
 {
   "name": "mcpackviewer",
-  "productName": "材质包观览器",
-  "version": "1.7.0",
+  "productName": "简单的材质游览器",
+  "version": "1.7.1",
   "description": "Minecraft 材质包/模型查看器",
   "main": "main.js",
   "author": "CJYF",

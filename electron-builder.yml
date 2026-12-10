@@ -1,5 +1,5 @@
 appId: com.electron.mcpackviewer
-productName: 材质包观览器
+productName: 简单的材质游览器
 copyright: Copyright © 2026 CJYF
 electronVersion: 38.8.6
 electronLanguages:
@@ -28,7 +28,7 @@ win:
       arch:
         - x64
   icon: build/icon.ico
-  artifactName: 材质包观览器-${version}-Setup.${ext}
+  artifactName: 简单的材质游览器-${version}-Setup.${ext}
 
 nsis:
   oneClick: false
@@ -37,11 +37,11 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: 材质包观览器
+  shortcutName: 简单的材质游览器
   include: build/installer.nsh
   guid: 5e159dfc-aaaa-5916-8c04-7a58a19c134e
   installerIcon: build/icon.ico
   uninstallerIcon: build/icon.ico
   runAfterFinish: true
   deleteAppDataOnUninstall: false
-  artifactName: 材质包观览器-${version}-Setup.${ext}
+  artifactName: 简单的材质游览器-${version}-Setup.${ext}

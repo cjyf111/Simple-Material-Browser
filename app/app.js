@@ -1,4 +1,4 @@
-/* 材质包观览器 · 前端（创造模式物品栏风格）
+/* 简单的材质游览器 · 前端（创造模式物品栏风格）
    data.js: MC.meta={gen,versions:[{v,fmt}],sha:[hash]}
             MC.items=[[id,type,[[from,to,zh,en,state,itemdef,[models],[files],[shaIdx]]…]]]
 */
@@ -4395,7 +4395,7 @@ async function importWornToBlockbench(a, wc, btn, texOverride) {
     out.push(diagSection('基本信息', [
       ['软件版本', a.version || ''],
       ['数据目录', a.userData || ''],
-      ['便携模式', a.portable ? '是（数据写在 exe 同级的 userdata 里）' : '否（数据写到 %APPDATA%\\材质包观览器）']
+      ['便携模式', a.portable ? '是（数据写在 exe 同级的 userdata 里）' : '否（数据写到 %APPDATA%\\PackViewer）']
     ]));
     const jars = (g.jars || []).map(j => j.ver + '  ' + fmtSize(j.size)).join('\n');
     const gameDirs = Array.isArray(g.dirs) && g.dirs.length ? g.dirs : (g.dir ? [g.dir] : []);

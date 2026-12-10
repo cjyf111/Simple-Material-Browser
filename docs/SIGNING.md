@@ -36,7 +36,7 @@
 ## 签名验证
 
 ```powershell
-Get-AuthenticodeSignature .\材质包观览器-<版本>-Setup.exe | Format-List Status,SignerCertificate,TimeStamperCertificate
+Get-AuthenticodeSignature .\简单的材质游览器-<版本>-Setup.exe | Format-List Status,SignerCertificate,TimeStamperCertificate
 ```
 
 - `Status` 应为 `Valid`；`TimeStamperCertificate` 非空说明时间戳成功。

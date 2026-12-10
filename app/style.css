@@ -1,4 +1,4 @@
-/* 材质包观览器 · 创造模式物品栏风格
+/* 简单的材质游览器 · 创造模式物品栏风格
    配色取自原版 GUI：#c6c6c6 面板 / #8b8b8b 槽位 / #373737 暗边 / #ffffff 亮边 */
 :root{
   --f:"Minecraft","Unifont","Microsoft YaHei","PingFang SC",system-ui,sans-serif;

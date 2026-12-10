@@ -948,7 +948,7 @@ function createWindow() {
     minWidth: 1080,
     minHeight: 680,
     backgroundColor: '#000000',
-    title: '材质包观览器',
+    title: '简单的材质游览器',
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -2679,7 +2679,7 @@ ipcMain.handle('openInPhotoshop', async (e, payload) => {
 const NEW_META_FMT = 69;
 function packMeta(fmt, description) {
   const n = Number(fmt) || 15;
-  const pack = { description: String(description || '由 材质包观览器 打包') };
+  const pack = { description: String(description || '由 简单的材质游览器 打包') };
   if (n >= NEW_META_FMT) {
     pack.min_format = n;
     pack.max_format = n;
@@ -2716,7 +2716,7 @@ function packVersionInfo(ver, fallbackFmt) {
 }
 function packMetaFor(ver, fallbackFmt, description) {
   const info = packVersionInfo(ver, fallbackFmt);
-  const pack = { description: String(description || '由 材质包观览器 打包') };
+  const pack = { description: String(description || '由 简单的材质游览器 打包') };
   if (info.mode === 'modern') {
     const major = Math.max(0, info.major);
     const minor = Math.max(0, info.minor);
@@ -3037,7 +3037,7 @@ ipcMain.handle('packResource', async (e, payload) => {
         } catch (err) { }
       }
     }
-    const desc = String(p.desc || '由 材质包观览器 打包');
+    const desc = String(p.desc || '由 简单的材质游览器 打包');
     const meta = packMetaFor(targetVer || p.ver, p.targetFmt != null ? p.targetFmt : p.fmt, desc);
     fs.writeFileSync(path.join(stage, 'pack.mcmeta'), JSON.stringify({ pack: meta.pack }, null, 2) + '\n', 'utf8');
     if (p.coverPng) {
@@ -3123,7 +3123,7 @@ ipcMain.handle('createPack', async (e, payload) => {
     let count = 0;
     const walk = d => { for (const x of fs.readdirSync(d, { withFileTypes: true })) { const q = path.join(d, x.name); if (x.isDirectory()) walk(q); else count++; } };
     try { walk(path.join(dir, 'assets', 'minecraft')); } catch (e) { }
-    const meta = packMetaFor(p.ver, p.fmt, String(p.desc || '由 材质包观览器 创建'));
+    const meta = packMetaFor(p.ver, p.fmt, String(p.desc || '由 简单的材质游览器 创建'));
     fs.writeFileSync(path.join(dir, 'pack.mcmeta'), JSON.stringify({ pack: meta.pack }, null, 2) + '\n', 'utf8');
     fs.writeFileSync(path.join(dir, 'README.txt'),
       '这是你自己的材质包：' + safeName + '\r\n' +
