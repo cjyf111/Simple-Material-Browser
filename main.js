@@ -996,9 +996,37 @@ ipcMain.handle('zoom', async (e, factor) => {
 /* 在资源管理器里选中文件：只调用一次，避免弹两个资源管理器窗口。 */
 function revealPath(p) {
   try {
-    if (!p || !fs.existsSync(p)) return false;
-    shell.showItemInFolder(p);
-    return true;
+    if (!p) return false;
+    let abs = path.resolve(String(p));
+    try { abs = fs.realpathSync.native ? fs.realpathSync.native(abs) : fs.realpathSync(abs); } catch (err) { }
+    if (!fs.existsSync(abs)) return false;
+    let st;
+    try { st = fs.statSync(abs); } catch (err) { return false; }
+    if (st.isDirectory()) {
+      shell.openPath(abs);
+      return true;
+    }
+    /* 资源管理器对超长路径会退化成只打开文件夹：先复制到短临时路径再选中 */
+    let target = abs;
+    if (target.length > 250) {
+      try {
+        const dir = path.join(process.env.TEMP || process.env.TMP || '.', 'mcpack-locate');
+        fs.mkdirSync(dir, { recursive: true });
+        const ext = path.extname(target).toLowerCase();
+        const dest = path.join(dir, 'locate-' + Date.now() + ext);
+        fs.copyFileSync(target, dest);
+        target = dest;
+      } catch (err) { /* 复制失败就退回原路径 */ }
+    }
+    /* shell.showItemInFolder 在部分路径上会静默失败只打开文件夹；explorer /select 更稳 */
+    const explorer = path.join(process.env.SystemRoot || 'C:\\Windows', 'explorer.exe');
+    try {
+      spawn(explorer, ['/select,', target], { detached: true, stdio: 'ignore' }).unref();
+      return true;
+    } catch (err) {
+      shell.showItemInFolder(target);
+      return true;
+    }
   } catch (err) { return false; }
 }
 
@@ -1225,10 +1253,10 @@ ipcMain.handle('locateEntry', async (e, ver, rel) => {
     /* 启动时已经预解包过：直接打开，资源管理器不用再等 */
     const direct = path.join(EXTRACT_ROOT, ver, entry.replace(/\//g, path.sep));
     try {
-      if (fs.existsSync(direct)) { revealPath(direct); return { ok: true, out: direct, jar, entry, inJar: true, cached: true }; }
+      if (fs.existsSync(direct) && revealPath(direct)) return { ok: true, out: direct, jar, entry, inJar: true, cached: true };
     } catch (err) { }
     const out = saveDir(jar, entry, ver);
-    if (out) { revealPath(out); return { ok: true, out, jar, entry, inJar: true }; }
+    if (out && revealPath(out)) return { ok: true, out, jar, entry, inJar: true };
   }
   shell.showItemInFolder(jar);
   return { ok: true, jar, entry: 'assets/minecraft/' + rel, inJar: false };
@@ -3916,7 +3944,7 @@ ipcMain.handle('locateInPack', async (e, packPath, kind, rel) => {
       for (const candidate of candidates) {
         const entry = 'assets/minecraft/' + candidate;
         const p = path.join(packPath, entry.replace(/\//g, path.sep));
-        if (fs.existsSync(p)) { revealPath(p); return { ok: true, path: p }; }
+        if (fs.existsSync(p) && revealPath(p)) return { ok: true, path: p };
       }
       return { ok: false, reason: 'missing-in-dir', path: packPath };
     }
@@ -3924,7 +3952,7 @@ ipcMain.handle('locateInPack', async (e, packPath, kind, rel) => {
     for (const candidate of candidates) {
       const entry = 'assets/minecraft/' + candidate;
       const out = saveDir(packPath, entry, sub);
-      if (out) { revealPath(out); return { ok: true, path: out }; }
+      if (out && revealPath(out)) return { ok: true, path: out };
     }
     shell.showItemInFolder(packPath);
     return { ok: false, reason: 'missing-in-archive', path: packPath };
