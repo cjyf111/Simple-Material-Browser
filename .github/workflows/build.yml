@@ -34,7 +34,7 @@ jobs:
           node --check app/egg-colors.js
 
       - name: Build installer
-        run: npm run build -- --publish never
+        run: npm run build -- --publish never --config.directories.output=dist
 
       - uses: actions/upload-artifact@v4
         with:
