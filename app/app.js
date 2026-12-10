@@ -4729,9 +4729,16 @@ async function importWornToBlockbench(a, wc, btn, texOverride) {
   /* ---------------- 新手教程：聚光灯式引导 ---------------- */
   function showTutorial(force) {
     if (!force && LS.get('tutorialSeen', false)) return;
+    const secHead = (name) => {
+      const hs = document.querySelectorAll('#detail .sh');
+      for (const h of hs) { if (h.textContent.indexOf(name) === 0) return h; }
+      return null;
+    };
     const steps = [
       { sel: '#ver', t: '先选游戏版本', b: '左上角的下拉框决定当前查看哪个版本。不同版本的物品和模型可能不一样。' },
       { sel: '#q', t: '搜索，或者切换分类', b: '搜索框支持中文名、英文名、ID、贴图路径和模型路径；上面的分类按钮可以只看方块、物品、生物或穿戴装甲。' },
+      { sel: () => secHead('贴图相关') || document.querySelector('#detail'), t: '贴图相关：游戏里实际用的贴图', b: '「贴图相关」列出这个物品在游戏里实际使用的贴图路径。你选中哪张预览图，下面就是哪张的路径；可以复制路径、替换贴图、导入 PS。' },
+      { sel: () => secHead('模型相关') || document.querySelector('#detail'), t: '模型相关：方块状态和模型文件', b: '「模型相关」列出方块状态和模型文件。要改模型，点「导入 Blockbench」会把文件放进解包目录再打开。' },
       { sel: '#packSel', t: '原版和材质包，对照着看', b: '选中一个资源包后，详情会显示它替换后的贴图。原版详情也能临时选包预览替换效果。' },
       { sel: '#btnNewPack', t: '开始制作前，先新建自己的材质包', b: '点这个按钮，把当前版本的资源复制成一份可编辑的包。之后的贴图和模型替换，都写进这个包里。', e: '想开始制作，记得先新建一个自己的材质包哦' },
       { sel: '#btnPack', t: '改完就打包', b: '替换完成后，点这里把改过的文件打包成 zip，直接放进游戏的 resourcepacks 就能使用。' },
@@ -4748,7 +4755,7 @@ async function importWornToBlockbench(a, wc, btn, texOverride) {
         <button type="button" class="tutspot-skip">跳过</button>
       </div>
       <div class="tutspot-body">
-        <div class="tutspot-step"><b class="tutspot-num">01</b> <span>/ 06</span></div>
+        <div class="tutspot-step"><b class="tutspot-num">01</b> <span>/ ${String(steps.length).padStart(2, '0')}</span></div>
         <h3 class="tutspot-title"></h3>
         <p class="tutspot-text"></p>
         <div class="tutspot-emph" hidden></div>
@@ -4813,7 +4820,7 @@ async function importWornToBlockbench(a, wc, btn, texOverride) {
     };
     const render = () => {
       const s = steps[idx];
-      target = document.querySelector(s.sel);
+      target = typeof s.sel === 'function' ? s.sel() : document.querySelector(s.sel);
       if (!target) { idx++; if (idx < steps.length) render(); else finish(); return; }
       try { target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' }); } catch (e) { }
       title.textContent = s.t;
