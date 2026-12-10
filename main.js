@@ -490,7 +490,8 @@ function assetObject(ver, rel) {
 
 function getTexture(ver, rel) {
   const cached = texPath(ver, rel);
-  try { return fs.readFileSync(cached); } catch (e) { }
+  /* 缓存里可能是旧版写入的 1×1 占位图：小于 1KB 时不用缓存，重新从 jar/assets 解析并覆盖 */
+  try { const c = fs.readFileSync(cached); if (c.length >= 1024) return c; } catch (e) { }
   if (!jarIndex) buildIndex();
   let data = null;
   const jar = jarIndex[ver];
