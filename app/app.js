@@ -2986,11 +2986,11 @@ function fitRows() {
     let aSel = aChips[0] || '';
     if (aChips.length > 1) {
       chipsStyles();
-      const ac = texChips(aChips, ver, 48, i => { aSel = aChips[i]; big.replaceChildren(pixelImgWH(texSrcVer(aSel, ver), 160, 160)); }, 0);
+      const ac = texChips(aChips, ver, 48, i => { aSel = aChips[i]; big.replaceChildren(pixelImgWH(texSrcVer(aSel, ver), 160, 160)); aBuildRow(); }, 0);
       detailEl.appendChild(ac.wrap);
     }
     const sh = el('div', 'sh');
-    sh.textContent = '穿戴相关文件 · ' + (a.zh || a.key) + '（' + a.total + ' 个相关文件）';
+    sh.textContent = '穿戴相关文件 · ' + (a.zh || a.key) + '（跟随预览图，1 个）';
     detailEl.appendChild(sh);
     const note = el('div', 'pnote modnote');
     note.textContent = '⚠ 穿戴模型是游戏内置几何：纯贴图包只能换皮肤，改形状要用 OptiFine / EMF 的 CEM 模型';
@@ -3000,8 +3000,6 @@ function fitRows() {
       custom.textContent = a.note;
       detailEl.appendChild(custom);
     }
-    const rows = [];
-    const itemRows = [];
     const wornLabel = f => {
       const over = /_overlay/.test(f);
       if (/horse_body\/|horse\/armor\//.test(f)) return over ? '马身染色' : '马身';
@@ -3031,24 +3029,28 @@ function fitRows() {
       return '穿戴贴图';
     };
     const pathOf = f => 'assets/minecraft/' + String(f).replace(/^assets\/minecraft\//, '');
-    const seenPath = new Set();
-    const pushRow = (label, f, target) => {
-      const p = pathOf(f);
-      if (seenPath.has(p)) return;
-      seenPath.add(p);
-      (target || rows).push([label, p]);
-    };
-    (a.worn || []).forEach(f => pushRow(wornLabel(f), f));
-    (a.equipment || []).forEach(f => pushRow('装备定义', f));
-    (a.itemModels || []).forEach(f => pushRow(/(^|\/)items\//.test(f) ? '物品定义' : '物品模型', f, itemRows));
-    (a.itemTextures || []).forEach(f => pushRow('物品贴图', f, itemRows));
     const armorOpts = { noImport: a.kind === 'special' };
-    if (rows.length) detailEl.appendChild(pathTable(rows, ver, st.pack, armorOpts));
-    if (itemRows.length) {
+    const aRowBox = el('div');
+    function aBuildRow() {
+      aRowBox.replaceChildren();
+      if (!aSel) return;
+      aRowBox.appendChild(pathTable([[wornLabel(aSel), pathOf(aSel)]], ver, st.pack, armorOpts));
+    }
+    const extraRows = [];
+    const pushExtra = (label, f) => {
+      const p = pathOf(f);
+      if (!extraRows.some(r => r[1] === p)) extraRows.push([label, p]);
+    };
+    (a.equipment || []).forEach(f => pushExtra('装备定义', f));
+    (a.itemModels || []).forEach(f => pushExtra(/(^|\/)items\//.test(f) ? '物品定义' : '物品模型', f));
+    (a.itemTextures || []).forEach(f => pushExtra('物品贴图', f));
+    detailEl.appendChild(aRowBox);
+    aBuildRow();
+    if (extraRows.length) {
       const more = el('details', 'morefiles');
-      const sum = el('summary'); sum.textContent = '物品模型 / 物品贴图（可选资源文件）';
+      const sum = el('summary'); sum.textContent = '装备定义 / 物品模型 / 物品贴图（可选资源文件）';
       more.appendChild(sum);
-      more.appendChild(pathTable(itemRows, ver, st.pack, armorOpts));
+      more.appendChild(pathTable(extraRows, ver, st.pack, armorOpts));
       detailEl.appendChild(more);
     }
     /* 装甲 CEM 模型（EMF 扩展）：写 player_outer_armor.jem / player_inner_armor.jem */
@@ -3071,6 +3073,7 @@ function fitRows() {
     /* 其它穿戴物（头/鞘翅/披风/盾/鞍/马铠）的 CEM 模型 */
     const equipTex = (a.worn || []).map(f => String(f).replace(/^assets\/minecraft\//, '')).find(f => /\.png$/i.test(f) && /^textures\/entity\/(equipment\/(nautilus_body|happy_ghast_body|wolf_body|horse_body)\/|wolf\/wolf_armor)/.test(f)) || '';
     aSel = equipTex || aSel;
+    aBuildRow();
     const wc = WORN_CEM[a.id];
     if (NATIVE && window.mcapi.blockbenchCem && wc) {
       const targetRel = 'optifine/cem/' + wc.ent + '.jem';
@@ -3318,35 +3321,42 @@ async function importWornToBlockbench(a, wc, btn, texOverride) {
     detailEl.appendChild(big);
     const mChips = (m.files || []).map(f => String(f).replace(/^assets\/minecraft\//, '')).filter(f => /\.png$/i.test(f));
     let mSel = mChips[0] || '';
+    const mRowBox = el('div');
+    function mBuildRow() {
+      mRowBox.replaceChildren();
+      if (!mSel) return;
+      const pt = pathTable([['实体贴图', 'assets/minecraft/' + mSel]], ver, st.pack, { bbLabel: '贴图 → Blockbench' });
+      if (NATIVE && window.mcapi.blockbenchCem) {
+        const mtb = pt.querySelector('tbody');
+        if (mtb) {
+          const tr = el('tr');
+          const t1 = el('td', 'pl'); t1.textContent = '生物模型';
+          const t2 = el('td');
+          const pv = el('div', 'pv'); pv.textContent = 'optifine/cem/' + m.key + '.jpm';
+          pv.title = 'CEM 模型文件：用 Blockbench 编辑，Ctrl+Shift+Alt+M 写回材质包';
+          pv.addEventListener('click', () => copy('optifine/cem/' + m.key + '.jpm'));
+          t2.appendChild(pv);
+          const t3 = el('td', 'pbtn');
+          const mb = el('button', 'btn psimport');
+          mb.textContent = '模型 → Blockbench';
+          mb.title = '用 CEM 模板生成这个生物的 3D 模型并在 Blockbench 打开；编辑后按 Ctrl+Shift+Alt+M 写回；贴图改完用 Ctrl+Shift+Alt+T 保存';
+          mb.addEventListener('click', () => importMobToBlockbench(m, mb, mSel));
+          t3.appendChild(mb);
+          tr.append(t1, t2, t3);
+          mtb.appendChild(tr);
+        }
+      }
+      mRowBox.appendChild(pt);
+    }
     if (mChips.length > 1) {
       chipsStyles();
-      const mc = texChips(mChips, ver, 48, i => { mSel = mChips[i]; big.replaceChildren(pixelImgWH(texSrcVer(mSel, ver), 160, 160)); }, 0);
+      const mc = texChips(mChips, ver, 48, i => { mSel = mChips[i]; big.replaceChildren(pixelImgWH(texSrcVer(mSel, ver), 160, 160)); mBuildRow(); }, 0);
       detailEl.appendChild(mc.wrap);
     }
-    const sh = el('div', 'sh'); sh.textContent = '生物贴图 · ' + m.key + '（' + m.total + ' 个文件）'; detailEl.appendChild(sh);
+    const sh = el('div', 'sh'); sh.textContent = '生物贴图 · ' + m.key + '（跟随预览图，1 个）'; detailEl.appendChild(sh);
     detailEl.appendChild(note);
-    const pt = pathTable(m.files.map(f => ['实体贴图', 'assets/minecraft/' + f]), ver, st.pack, { bbLabel: '贴图 → Blockbench' });
-    if (NATIVE && window.mcapi.blockbenchCem) {
-      const mtb = pt.querySelector('tbody');
-      if (mtb) {
-        const tr = el('tr');
-        const t1 = el('td', 'pl'); t1.textContent = '生物模型';
-        const t2 = el('td');
-        const pv = el('div', 'pv'); pv.textContent = 'optifine/cem/' + m.key + '.jpm';
-        pv.title = 'CEM 模型文件：用 Blockbench 编辑，Ctrl+Shift+Alt+M 写回材质包';
-        pv.addEventListener('click', () => copy('optifine/cem/' + m.key + '.jpm'));
-        t2.appendChild(pv);
-        const t3 = el('td', 'pbtn');
-        const mb = el('button', 'btn psimport');
-        mb.textContent = '模型 → Blockbench';
-        mb.title = '用 CEM 模板生成这个生物的 3D 模型并在 Blockbench 打开；编辑后按 Ctrl+Shift+Alt+M 写回；贴图改完用 Ctrl+Shift+Alt+T 保存';
-        mb.addEventListener('click', () => importMobToBlockbench(m, mb, mSel));
-        t3.appendChild(mb);
-        tr.append(t1, t2, t3);
-        mtb.appendChild(tr);
-      }
-    }
-    detailEl.appendChild(pt);
+    detailEl.appendChild(mRowBox);
+    mBuildRow();
   }
 
   /* 其他实体详情：大图 + 全部贴图缩略图（点缩略图切大图），外加 CEM 模型入口 */
@@ -3384,10 +3394,11 @@ async function importWornToBlockbench(a, wc, btn, texOverride) {
     function paintInfo() {
       infoHost.replaceChildren();
       const sh = el('div', 'sh');
-      sh.textContent = '实体贴图 · ' + e.key + '（' + list.length + ' 个文件）' + (eSel ? ' · 当前 ' + base(eSel) : '');
+      sh.textContent = '实体贴图 · ' + e.key + '（跟随预览图，1 个）';
       infoHost.appendChild(sh);
       const note = el('div', 'pnote modnote'); note.textContent = '⚠ 暂不支持修改实体模型哦'; infoHost.appendChild(note);
-      const rows = list.map(t => ['实体贴图', 'assets/minecraft/' + t]);
+      if (!eSel) return;
+      const rows = [['实体贴图', 'assets/minecraft/' + eSel]];
       const pt = pathTable(rows, ver, st.pack, { bbLabel: '贴图 → Blockbench' });
       if (NATIVE && window.mcapi.blockbenchCem) {
         const mtb = pt.querySelector('tbody');
