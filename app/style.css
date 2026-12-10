@@ -7,13 +7,17 @@
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{font:13px/1.4 var(--f);color:var(--ink);background:#181818}
+body{font:13px/1.4 var(--f);color:var(--ink);background:#151a22}
 .scrim{
   min-height:100%;display:flex;align-items:center;justify-content:center;padding:18px;
   background:
-    linear-gradient(rgba(0,0,0,.26),rgba(0,0,0,.46)),
-    radial-gradient(ellipse at 50% 38%, #333833 0%, #202420 48%, #141614 100%) fixed;
-  background-color:#181818;
+    radial-gradient(1100px 720px at 18% 12%, rgba(110,155,220,.22), transparent 62%),
+    radial-gradient(900px 660px at 84% 86%, rgba(70,170,145,.16), transparent 58%),
+    radial-gradient(760px 520px at 50% 42%, rgba(255,255,255,.035), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, transparent 1px 10px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.02) 0 1px, transparent 1px 10px),
+    linear-gradient(155deg, #2d3644 0%, #1e2530 46%, #151a22 100%) fixed;
+  background-color:#151a22;
 }
 .gui{display:flex;gap:12px;align-items:stretch;max-width:1140px;width:100%;justify-content:center}
 .panel{background:var(--panel);padding:8px;position:relative;
@@ -790,17 +794,20 @@ select.packpreview{width:150px;height:28px;flex:0 0 auto;font-size:11px;padding:
 html,body{height:100%}
 body{
   font:12px/1.5 var(--f)!important;font-weight:400!important;
-  color:var(--ink);background:#141414;letter-spacing:0;
+  color:var(--ink);background:#151a22;letter-spacing:0;
   -webkit-font-smoothing:none;text-rendering:optimizeSpeed;
 }
 body b,body strong{font-weight:700!important}
 button,input,select,textarea{font-family:var(--f)!important}
 .scrim{
   background:
-    linear-gradient(rgba(8,8,8,.42),rgba(8,8,8,.68)),
-    repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 2px,transparent 2px 6px),
-    radial-gradient(ellipse at 50% 38%, #2c302c 0%, #1a1d1a 55%, #101110 100%) fixed!important;
-  background-color:#171717!important;
+    radial-gradient(1100px 720px at 18% 12%, rgba(110,155,220,.22), transparent 62%),
+    radial-gradient(900px 660px at 84% 86%, rgba(70,170,145,.16), transparent 58%),
+    radial-gradient(760px 520px at 50% 42%, rgba(255,255,255,.035), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, transparent 1px 10px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.02) 0 1px, transparent 1px 10px),
+    linear-gradient(155deg, #2d3644 0%, #1e2530 46%, #151a22 100%) fixed!important;
+  background-color:#151a22!important;
 }
 .gui{
   gap:12px;padding:10px;max-width:1176px;
