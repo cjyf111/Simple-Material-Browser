@@ -1232,3 +1232,12 @@ table.paths td.pbtn{width:108px!important;min-width:108px!important}
 .setline{display:flex;gap:8px;align-items:center;flex:1}
 .setcheck{display:flex;gap:8px;align-items:center;font-size:12px;color:#ddd}
 .updnotes{max-height:180px;overflow:auto;background:#1b1b1b;border:1px solid #000;padding:8px;font-size:12px;color:#ddd;white-space:pre-wrap}
+/* ---------- 游戏标题画面全景背景（当前版本 jar 里的 panorama_0..3） ---------- */
+.pano{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .8s ease}
+.pano.on{opacity:1}
+.pano-strip{display:flex;height:100%;width:max-content;animation:panoPan 200s linear infinite;will-change:transform}
+.pano-tile{height:100%;aspect-ratio:1/1;flex:none;background-size:cover;background-position:center}
+.pano::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,10,14,.28),rgba(8,10,14,.62))}
+.gui{position:relative;z-index:1}
+@keyframes panoPan{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion: reduce){.pano-strip{animation:none}}

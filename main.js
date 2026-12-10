@@ -435,14 +435,73 @@ function texPath(ver, rel) {
   return path.join(TEX_CACHE, ver, rel.replace(/\//g, path.sep));
 }
 
+function assetIndexId(ver) {
+  if (!jarIndex) buildIndex();
+  const dirs = [];
+  if (jarIndexAll[ver]) for (const x of jarIndexAll[ver]) if (x.versionDir) dirs.push(x.versionDir);
+  if (!dirs.length) {
+    const roots = gameDirs.length ? gameDirs : (gameDir ? [gameDir] : []);
+    for (const root of roots) {
+      const vdir = path.join(root, 'versions');
+      let all = [];
+      try { all = fs.readdirSync(vdir, { withFileTypes: true }).filter(x => x.isDirectory()); } catch (e) { }
+      for (const ent of all) {
+        const d = path.join(vdir, ent.name);
+        const jar = path.join(d, ent.name + '.jar');
+        try { if (versionOfJar(jar) === ver) dirs.push(d); } catch (e) { }
+      }
+    }
+  }
+  for (const d of dirs) {
+    try {
+      const name = path.basename(d);
+      let file = path.join(d, name + '.json');
+      if (!fs.existsSync(file)) {
+        const cand = fs.readdirSync(d).find(f => f.toLowerCase().endsWith('.json'));
+        if (!cand) continue;
+        file = path.join(d, cand);
+      }
+      const meta = JSON.parse(fs.readFileSync(file, 'utf8'));
+      const id = meta.assetIndex && typeof meta.assetIndex === 'object' ? meta.assetIndex.id : (meta.assetIndex || meta.assets);
+      if (id) return String(id);
+    } catch (e) { }
+  }
+  return null;
+}
+
+const PACK_INDEX_CACHE = new Map();
+function assetObject(ver, rel) {
+  const id = assetIndexId(ver);
+  if (!id) return null;
+  let idx = PACK_INDEX_CACHE.get(id);
+  if (idx === undefined) {
+    try {
+      idx = JSON.parse(fs.readFileSync(path.join(gameDir, 'assets', 'indexes', id + '.json'), 'utf8'));
+    } catch (e) { idx = null; }
+    PACK_INDEX_CACHE.set(id, idx);
+  }
+  if (!idx || !idx.objects) return null;
+  const key = 'minecraft/' + rel.replace(/^assets\/minecraft\//, '').replace(/^\/+/, '');
+  const ent = idx.objects[key];
+  if (!ent || !ent.hash) return null;
+  const h = ent.hash;
+  try { return fs.readFileSync(path.join(gameDir, 'assets', 'objects', h.slice(0, 2), h)); } catch (e) { return null; }
+}
+
 function getTexture(ver, rel) {
   const cached = texPath(ver, rel);
   try { return fs.readFileSync(cached); } catch (e) { }
   if (!jarIndex) buildIndex();
+  let data = null;
   const jar = jarIndex[ver];
-  if (!jar) return null;
-  let data;
-  try { data = findEntry(readJar(jar), 'assets/minecraft/' + rel); } catch (e) { return null; }
+  if (jar) {
+    try { data = findEntry(readJar(jar), 'assets/minecraft/' + rel); } catch (e) { data = null; }
+  }
+  if (!data) data = assetObject(ver, rel);
+  if (data && data.length < 1024) {
+    const asset = assetObject(ver, rel);
+    if (asset && asset.length > data.length) data = asset;
+  }
   if (!data) return null;
   try {
     fs.mkdirSync(path.dirname(cached), { recursive: true });

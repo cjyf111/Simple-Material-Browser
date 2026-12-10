@@ -3995,6 +3995,43 @@ async function importWornToBlockbench(a, wc, btn, texOverride) {
     loadArmor();
     loadGui();
     fillPacks().then(() => { if (st.view[st.cur]) renderDetail(st.view[st.cur]); }).catch(() => { });
+    updatePanorama();
+  }
+
+  /* ---------- 游戏标题画面全景背景：从当前版本 jar 里读 panorama_0..3 ---------- */
+  let panoVer = '', panoToken = 0;
+  function updatePanorama() {
+    const box = document.getElementById('pano');
+    const strip = document.getElementById('panoStrip');
+    if (!box || !strip) return;
+    const ver = (VERS[vi] && VERS[vi].v) || '';
+    if (!NATIVE || !ver || ver === panoVer) return;
+    panoVer = ver;
+    const token = ++panoToken;
+    const urls = [0, 1, 2, 3].map(i => texSrcVer('textures/gui/title/background/panorama_' + i + '.png', ver));
+    let done = 0, ok = true;
+    const finish = () => {
+      if (token !== panoToken) return;
+      if (!ok) { box.classList.remove('on'); strip.innerHTML = ''; return; }
+      strip.innerHTML = '';
+      for (let n = 0; n < 8; n++) {
+        const d = document.createElement('div');
+        d.className = 'pano-tile';
+        d.style.backgroundImage = 'url("' + urls[n % 4] + '")';
+        strip.appendChild(d);
+      }
+      box.classList.add('on');
+    };
+    const probe = i => {
+      const im = new Image();
+      im.onload = () => {
+        if (im.naturalWidth < 8 || im.naturalHeight < 8) ok = false;   // 1×1 占位图视为该版本没有全景
+        if (++done === 4) finish();
+      };
+      im.onerror = () => { ok = false; if (++done === 4) finish(); };
+      im.src = urls[i];
+    };
+    [0, 1, 2, 3].forEach(probe);
   }
 
   let timer = 0;
@@ -4797,6 +4834,7 @@ async function importWornToBlockbench(a, wc, btn, texOverride) {
     loadGui();
     renderGrid();
     renderDetail(st.view[0] || null);
+    updatePanorama();
     ensureModelMap(VERS[vi].v);
     if (!LS.get('tutorialSeen', false)) setTimeout(() => showTutorial(), 650);
     refreshGaps();
