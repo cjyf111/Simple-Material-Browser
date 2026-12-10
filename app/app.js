@@ -600,12 +600,31 @@ function fitRows() {
       slot.replaceChildren(t);
     };
     thumb();
-    if (isMob && window.mcapi && window.mcapi.iconUrl && ICON_CACHE.ready &&
-        ICON_CACHE.ver === ver && ICON_CACHE.ids && ICON_CACHE.ids.has('zombie_head')) {
-      const im = el('img');
-      im.src = window.mcapi.iconUrl(ver, 'zombie_head', 'png');
-      im.alt = '生物'; im.title = '生物';
-      slot.replaceChildren(im);
+    if (isMob && ver) {
+      /* 生物页签图标：从当前版本 jar 的僵尸皮肤裁 8×8 头部正面，取不到再退回图标缓存/文字 */
+      const cv = el('canvas');
+      cv.width = 16; cv.height = 16;
+      cv.title = '生物'; cv.setAttribute('aria-label', '生物');
+      cv.style.imageRendering = 'pixelated';
+      const ctx = cv.getContext('2d');
+      const img = new Image();
+      img.onload = () => {
+        try {
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(img, 8, 8, 8, 8, 0, 0, 16, 16);
+          slot.replaceChildren(cv);
+        } catch (e) { thumb(); }
+      };
+      img.onerror = () => {
+        if (window.mcapi && window.mcapi.iconUrl && ICON_CACHE.ready && ICON_CACHE.ver === ver) {
+          const im2 = el('img');
+          im2.alt = '生物'; im2.title = '生物';
+          im2.onerror = () => thumb();
+          im2.src = window.mcapi.iconUrl(ver, 'zombie_head', 'png');
+          slot.replaceChildren(im2);
+        } else thumb();
+      };
+      img.src = texSrcVer('textures/entity/zombie/zombie.png', ver);
       return slot;
     }
     if (ver && window.MCIso && (isMob ? MCIso.icon : MCIso.item)) {
