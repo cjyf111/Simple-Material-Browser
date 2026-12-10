@@ -3571,6 +3571,7 @@ async function importWornToBlockbench(a, wc, btn, texOverride) {
 
     /* 预览：本机版只显示当前版本的游戏物品模型，不再借别的版本贴图 */
     const ip = iconPick(it, vi);
+    let texRowBox = null;
     if (ip && ip.files.length) {
       if (st.chip >= ip.files.length) st.chip = 0;
       if (ip.borrowed && !NATIVE) {
@@ -3741,6 +3742,11 @@ async function importWornToBlockbench(a, wc, btn, texOverride) {
       detailEl.appendChild(pvw);
 
       const row = el('div', 'texrow');
+      const renderTexRow = (i) => {
+        if (!texRowBox) return;
+        const idx = Math.max(0, Math.min(i, ip.files.length - 1));
+        texRowBox.replaceChildren(pathTable(pathsFor(ip.files[idx], ip.ver), ip.ver, st.pack));
+      };
       ip.files.forEach((f, i) => {
         const s2 = el('div', 'tslot' + (i === st.chip ? ' on' : ''));
         s2.title = f;
@@ -3750,6 +3756,7 @@ async function importWornToBlockbench(a, wc, btn, texOverride) {
           row.querySelectorAll('.tslot').forEach(x => x.classList.toggle('on', x === s2));
           big.classList.remove('bigwait', 'noimg');
           big.replaceChildren(pixelImg(pickSrc(ip, i), 160));
+          renderTexRow(i);
         });
         row.appendChild(s2);
       });
@@ -3871,7 +3878,15 @@ async function importWornToBlockbench(a, wc, btn, texOverride) {
       const definitionRows = all.filter(x => !isParent(x) && !isTexture(x) && !isModel(x) && isDefinition(x));
       const otherRows = all.filter(x => !isParent(x) && !isTexture(x) && !isModel(x) && !isDefinition(x));
 
-      addCategory('贴图相关', textureRows);
+      if (ip && ip.files && ip.files.length) {
+        const th = el('div', 'sh');
+        th.textContent = '贴图相关 · 1 个';
+        texRowBox = el('div');
+        texRowBox.appendChild(pathTable(pathsFor(ip.files[st.chip], ip.ver), ip.ver, st.pack));
+        catHost.append(th, texRowBox);
+      } else {
+        addCategory('贴图相关', textureRows);
+      }
       addCategory('模型相关', modelRows);
       addCategory('物品定义与语言', definitionRows);
       addCategory('父模型', parentRows);
